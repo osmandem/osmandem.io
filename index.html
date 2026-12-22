@@ -93,8 +93,7 @@ svg#web{display:block;width:100%;min-width:1320px;height:auto;user-select:none;-
 .edge.co{stroke:var(--co);stroke-dasharray:5 4;opacity:.7}
 .edge.conflict{stroke:var(--bad);stroke-dasharray:3 3;stroke-width:1.8;opacity:.95}
 .edge.hide,.edge.off{display:none}
-.node{cursor:pointer}
-svg.arranging .node{cursor:grab;touch-action:none}
+.node{cursor:grab;touch-action:none}
 .node.dragging{cursor:grabbing}
 .node.dragging rect.box{filter:drop-shadow(0 6px 10px rgba(0,0,0,.28))}
 .node rect.box{stroke:rgba(0,0,0,.18);stroke-width:1;transition:opacity .15s}
@@ -157,6 +156,14 @@ svg.focusing .edge.on-co{opacity:1;stroke:var(--co);stroke-width:2}
 .bar i#barProg{opacity:.35}
 .pstats{font-size:14px;color:var(--muted);flex:1 1 260px}
 .pstats b{color:var(--ink)}
+.standing:not([hidden]){display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:var(--muted);font-size:14px;font-weight:600}
+.standing circle{fill:none;stroke:currentColor;stroke-width:1.5}
+.standing path{display:none}
+.standing[data-met="true"]{color:var(--ink)}
+.standing[data-met="true"] circle{fill:#237746;stroke:#237746}
+.standing[data-met="true"] path{display:block;fill:none;stroke:white;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.stat:empty{display:none}
+.row-actions button:disabled{opacity:.48;cursor:not-allowed;text-decoration:none}
 .progress button,.act{font:inherit;font-size:14px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
 .act.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
@@ -287,6 +294,10 @@ body[data-view="board"] #list{display:none}
     <section class="progress" aria-label="Degree progress">
       <div class="pct" id="pct">0%</div>
       <div class="bar" id="bar" role="progressbar" aria-label="Degree completion by credit hours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barFill"></i><i id="barProg"></i></div>
+      <span class="standing" id="standing" role="status" hidden>
+        <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="8.5"/><path d="M5.8 10.2l2.8 2.9 5.7-6"/></svg>
+        Upper division standing
+      </span>
       <div class="pstats" id="pstats" aria-live="polite"></div>
       <details class="menu issues" id="issues" hidden><summary id="issuesSum">Issues</summary><div class="pop" id="issuesList"></div></details>
       <button type="button" class="btn" id="resetDone" title="Clear progress and restore original course positions on both tracks">Reset All Progress</button>
@@ -309,8 +320,6 @@ body[data-view="board"] #list{display:none}
           <label class="board-only"><input type="checkbox" id="showCo" checked> Show co-requisite lines</label>
           <label><input type="checkbox" id="showNext" checked> Mark courses I can take next</label>
           <label><input type="checkbox" id="showElect" checked> Show electives and core</label>
-          <label class="board-only"><input type="checkbox" id="arrange" checked> Drag to rearrange</label>
-          <label class="board-only"><input type="checkbox" id="snap" checked> Click into semester slots</label>
         </div></details>
       <details class="menu board-only"><summary>Key</summary>
         <div class="pop legend" aria-label="Legend">
@@ -429,13 +438,10 @@ C.forEach(c=>{c.preP=c.pre.map(parse);c.coP=c.co.map(parse);c.unlocksAll=[]});
 C.forEach(c=>c.preP.forEach(p=>byId[p.id].unlocksAll.push(c.id)));
 
 // ===== SETTINGS (saved in this browser) =====
-const cfg={snap:true,track:"cge",bioLec:"std",bioLab:"206L",chemLec:"std",chemLab:"204",view:"auto",allLines:false};
+const cfg={track:"cge",bioLec:"std",bioLab:"206L",chemLec:"std",chemLab:"204",view:"auto",allLines:false};
 const PREF_KEY="ut-me-prefs-v1";
 try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||"{}");for(const k in cfg)if(typeof p[k]===typeof cfg[k])cfg[k]=p[k]}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(cfg))}catch(e){}}
-document.getElementById("snap").checked=cfg.snap;
-const arranging=()=>document.getElementById("arrange").checked;
-const snapping=()=>document.getElementById("snap").checked;
 
 // Which courses are part of the plan right now
 const active=c=>c.track==="cge"?cfg.track==="cge":c.track==="premed"?(cfg.track==="premed"&&(!c.opt||cfg[c.opt[0]]===c.opt[1])):true;
@@ -548,7 +554,7 @@ function placeInColumn(c,k,idx){
   list.splice(Math.max(0,Math.min(list.length,idx)),0,c);
   setCol(c,k);
   list.forEach((n,i)=>{const p=slotPos(k,i);n.x=p.x;n.y=p.y});
-  if(src!==k&&(src>=11||snapping()))pack(src,c);
+  if(src!==k)pack(src,c);
 }
 
 const defs=el("defs",{},svg);
@@ -655,7 +661,7 @@ C.forEach(c=>{
   g.addEventListener("click",ev=>{ev.stopPropagation();if(performance.now()<suppressUntil)return;act()});
   g.addEventListener("keydown",ev=>{
     if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();act();return}
-    if(!arranging()||!ev.key.startsWith("Arrow"))return;
+    if(!ev.key.startsWith("Arrow"))return;
     ev.preventDefault();
     const horiz=ev.key==="ArrowLeft"||ev.key==="ArrowRight";
     const dir=(ev.key==="ArrowLeft"||ev.key==="ArrowUp")?-1:1;
@@ -667,15 +673,10 @@ C.forEach(c=>{
       else if(i+dir<0&&N>1)placeInColumn(c,c.k-1,Infinity);
       else if(i+dir>=list.length&&N<3)placeInColumn(c,c.k+1,0);
       else placeInColumn(c,c.k,i+dir);
-    }else if(snapping()){
+    }else{
       if(horiz){const k=Math.max(0,Math.min(NCOL-1,c.k+dir));if(k===c.k)return;placeInColumn(c,k,i)}
       else if(dir===1&&i===list.length-1&&c.k>=2&&c.k<=7)placeInColumn(c,10+Math.floor(c.k/2),Infinity); // down into summer
       else placeInColumn(c,c.k,i+dir);
-    }else{
-      if(horiz)c.x=clampX(c.x+dir*(ev.shiftKey?40:10));
-      else c.y=Math.max(MINY,c.y+dir*(ev.shiftKey?ROWH:10));
-      const k=targetOf(c.x,c.y);
-      if(k>=11)placeInColumn(c,k,Infinity);else setCol(c,k);
     }
     finishMove(c);
   });
@@ -693,7 +694,7 @@ function updateNodeVisibility(){C.forEach(c=>{c.g.style.display=visible(c)?"":"n
 // ===== DRAGGING =====
 function svgPoint(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
 function startDrag(ev,c){
-  if(!arranging()||(ev.pointerType==="mouse"&&ev.button!==0))return;
+  if(ev.pointerType==="mouse"&&ev.button!==0)return;
   const p=svgPoint(ev);
   drag={c,ox:p.x-c.px,oy:p.y-c.py,sx:ev.clientX,sy:ev.clientY,x0:c.x,y0:c.y,k0:c.k,moved:false,pid:ev.pointerId,slot:null};
   window.addEventListener("pointermove",onDrag);
@@ -719,24 +720,19 @@ function onDrag(ev){
   if(sum){const N=k-10;dropCol.setAttribute("x",colX(2*N));dropCol.setAttribute("y",SUMY);dropCol.setAttribute("width",2*COLW);dropCol.setAttribute("height",H-SUMY)}
   else{dropCol.setAttribute("x",colX(k));dropCol.setAttribute("y",MINY-6);dropCol.setAttribute("width",COLW);dropCol.setAttribute("height",SUMY-MINY-2)}
   const s=drag.slot;
-  if(snapping()||sum){
-    slotRect.classList.add("on");
-    const others=C.filter(n=>active(n)&&n.k===k&&n!==c).sort(byY);
-    let idx;
-    if(sum){const col=(c.x+NW/2-colX(2*(k-10)))>=COLW?1:0,row=Math.max(0,Math.round((c.y-SUMY-SUM_PAD)/ROWH));idx=row*2+col}
-    else idx=Math.round((c.y-TOP)/ROWH);
-    idx=Math.max(0,Math.min(others.length,idx));
-    if(!s||s.k!==k||s.idx!==idx){
-      const prevK=s?s.k:drag.k0;
-      if(prevK!==k&&(prevK>=11||snapping()))pack(prevK,c);
-      others.forEach((n,i)=>{const q=slotPos(k,i>=idx?i+1:i);n.x=q.x;n.y=q.y});
-      drag.slot={k,idx};
-      const q=slotPos(k,idx);slotRect.setAttribute("x",q.x);slotRect.setAttribute("y",q.y);
-      kick();
-    }
-  }else if(s){ // left a summer zone while placing freely
-    if(s.k>=11)pack(s.k,c);
-    drag.slot=null;slotRect.classList.remove("on");kick();
+  slotRect.classList.add("on");
+  const others=C.filter(n=>active(n)&&n.k===k&&n!==c).sort(byY);
+  let idx;
+  if(sum){const col=(c.x+NW/2-colX(2*(k-10)))>=COLW?1:0,row=Math.max(0,Math.round((c.y-SUMY-SUM_PAD)/ROWH));idx=row*2+col}
+  else idx=Math.round((c.y-TOP)/ROWH);
+  idx=Math.max(0,Math.min(others.length,idx));
+  if(!s||s.k!==k||s.idx!==idx){
+    const prevK=s?s.k:drag.k0;
+    if(prevK!==k)pack(prevK,c);
+    others.forEach((n,i)=>{const q=slotPos(k,i>=idx?i+1:i);n.x=q.x;n.y=q.y});
+    drag.slot={k,idx};
+    const q=slotPos(k,idx);slotRect.setAttribute("x",q.x);slotRect.setAttribute("y",q.y);
+    kick();
   }
 }
 function endDrag(ev){
@@ -745,8 +741,7 @@ function endDrag(ev){
   if(!moved)return;
   suppressUntil=performance.now()+400;
   c.g.classList.remove("dragging");dropCol.classList.remove("on");slotRect.classList.remove("on");
-  if(slot){setCol(c,slot.k);const q=slotPos(slot.k,slot.idx);c.x=q.x;c.y=q.y}
-  else{c.x=Math.round(c.x);c.y=Math.round(c.y);setCol(c,targetOf(c.x,c.y))}
+  setCol(c,slot.k);const q=slotPos(slot.k,slot.idx);c.x=q.x;c.y=q.y;
   if(k0>=11&&c.k!==k0)pack(k0,c);
   finishMove(c);
   c.g.focus({preventScroll:true});
@@ -757,15 +752,18 @@ function cancelDrag(ev){
   if(!moved)return;
   c.g.classList.remove("dragging");dropCol.classList.remove("on");slotRect.classList.remove("on");
   c.x=x0;c.y=y0;setCol(c,k0);
-  if(slot&&slot.k!==k0&&(slot.k>=11||snapping()))pack(slot.k);
-  if(k0>=11||snapping())pack(k0);
+  if(slot&&slot.k!==k0)pack(slot.k);
+  pack(k0);
   kick();reorderNodes();
 }
-function finishMove(c){c.x=clampX(c.x);c.y=Math.max(MINY,c.y);finishAll()}
+function finishMove(c){
+  // Exam placement grants immediate credit. Check standing before counting the move.
+  if(isExam(c)&&cgeLocked(c)){applyConfig();showRequirement(c);return}
+  c.x=clampX(c.x);c.y=Math.max(MINY,c.y);finishAll();
+}
 function finishAll(){resize();packSummer();kick();saveLayout();drawHeaders();reorderNodes();refresh()}
 function sendTo(c,k){
-  if(snapping()||k>=11)placeInColumn(c,k,Infinity);
-  else{const ys=C.filter(n=>active(n)&&n.k===k&&n!==c).map(n=>n.y);setCol(c,k);c.x=slotX(k);c.y=ys.length?Math.max(...ys)+ROWH:TOP}
+  placeInColumn(c,k,Infinity);
   finishMove(c);
 }
 function reorderNodes(){
@@ -787,7 +785,7 @@ function applyConfig(opts={}){
     if(ex&&c.k!==0){const y=bottomOf(0,c);setCol(c,0);c.x=slotX(0);c.y=y}
     else if(!ex&&c.k===0){const y=bottomOf(c.k0,c);setCol(c,c.k0);c.x=c.x0;c.y=y}
   });
-  if(snapping())packAll();
+  packAll();
   resize();packSummer();
   // Courses that just appeared start in place; ones already on screen glide to their new spots
   C.forEach(c=>{if(opts.init||(active(c)&&!shown.has(c.id))){c.px=c.x;c.py=c.y;c.vx=c.vy=0;setPos(c)}});
@@ -825,24 +823,47 @@ const markMode=()=>(document.querySelector('input[name="mark"]:checked')||{}).va
 const isDone=id=>done.has(id)||isExam(byId[id]);
 const isProg=id=>prog.has(id)&&!isExam(byId[id]);
 const doneOrProg=id=>isDone(id)||isProg(id);
-const preMet=id=>preA(byId[id]).every(p=>doneOrProg(p.id));
+// Use the same earned hours as the progress bar, including exam credit.
+const CGE_PERCENT=50;
+const cgeRequirement="Upper division standing";
+let progress;
+function degreeProgress(courses){
+  const total=courses.reduce((sum,c)=>sum+c.h,0);
+  const hrs=courses.reduce((sum,c)=>sum+(isDone(c.id)?c.h:0),0);
+  const pct=total?Math.floor(100*hrs/total):0;
+  const required=Math.ceil(total*CGE_PERCENT/100);
+  return {total,hrs,pct,required,upperDivision:hrs>=required};
+}
+const cgeLocked=c=>c.track==="cge"&&!progress.upperDivision;
+function showRequirement(c){
+  if(effView()==="list")openRow(c.id);
+  else render(c.id);
+}
+const preMet=id=>!cgeLocked(byId[id])&&preA(byId[id]).every(p=>doneOrProg(p.id));
 const isAvail=id=>!doneOrProg(id)&&preMet(id)&&coA(byId[id]).every(p=>doneOrProg(p.id)||preMet(p.id));
 const statusOf=id=>isExam(byId[id])?"exam":done.has(id)?"done":isProg(id)?"prog":"none";
-function setStatus(id,v){if(isExam(byId[id]))return;done.delete(id);prog.delete(id);if(v==="done")done.add(id);if(v==="prog")prog.add(id);save();refresh()}
+function setStatus(id,v){
+  const c=byId[id];
+  if(isExam(c))return;
+  if(v!=="none"&&cgeLocked(c)){showRequirement(c);return}
+  done.delete(id);prog.delete(id);
+  if(v==="done")done.add(id);
+  if(v==="prog")prog.add(id);
+  save();refresh();
+}
 function toggleDone(id){setStatus(id,done.has(id)?"none":"done")}
 function toggleProg(id){setStatus(id,prog.has(id)?"none":"prog")}
 function refresh(){
   const A=ACT(),showNext=document.getElementById("showNext").checked;
+  progress=degreeProgress(A);
+  const {total,hrs,pct,required,upperDivision}=progress;
+  const nEx=A.filter(isExam).length;
   A.forEach(c=>{const d=isDone(c.id),ex=isExam(c),pg=isProg(c.id);
     c.g.classList.toggle("done",d);c.g.classList.toggle("exam",ex);c.g.classList.toggle("prog",pg);
     c.g.classList.toggle("avail",showNext&&isAvail(c.id));
-    c.g.setAttribute("aria-label",`${cur(c).code}, ${cur(c).name}, ${ex?"credit by exam":placeName(c.k)+(d?", completed":pg?", in progress":"")}`)});
+    c.g.setAttribute("aria-label",`${cur(c).code}, ${cur(c).name}, ${ex?"credit by exam":placeName(c.k)+(d?", completed":pg?", in progress":"")}${cgeLocked(c)?", requires "+cgeRequirement:""}`)});
   let nBad=0;
   edges.forEach(x=>{const a=byId[x.from],b=byId[x.to];const bad=x.type==="pre"&&active(a)&&active(b)&&!isExam(b)&&a.s>=b.s;x.e.classList.toggle("conflict",bad);if(bad)nBad++});
-  const total=A.reduce((a,c)=>a+c.h,0);
-  const doneC=A.filter(c=>isDone(c.id)),nEx=A.filter(isExam).length;
-  const hrs=doneC.reduce((a,c)=>a+c.h,0);
-  const pct=total?Math.floor(hrs/total*100):0;
   document.getElementById("subtitle").textContent=`UT Austin, 2026–2028 catalog, eight-semester plan, ${total} hours${cfg.track==="premed"?" with the pre-med track":""}`;
   document.getElementById("pct").textContent=pct+"%";
   const progC=A.filter(c=>isProg(c.id)),progH=progC.reduce((a,c)=>a+c.h,0);
@@ -854,11 +875,20 @@ function refresh(){
   const lateP=A.filter(c=>c.track==="premed"&&c.s>5);
   const sumH=A.filter(isSummer).reduce((a,c)=>a+c.h,0);
   document.getElementById("pstats").innerHTML=`<b>${hrs}</b> of ${total} hours done${nEx?` (${nEx} by exam)`:""}${progC.length?`, <b>${progH}</b> in progress`:""}. ${nAvail} course${nAvail===1?"":"s"} open next.${sumH?` ${sumH} summer hours.`:""}`;
+  const standing=document.getElementById("standing");
+  standing.hidden=cfg.track!=="cge";
+  standing.dataset.met=String(upperDivision);
+  standing.setAttribute("aria-label",upperDivision?"Upper division standing reached":"Upper division standing pending");
   // Problems with the current arrangement, collected in one menu
   const issues=[];
   edges.forEach(x=>{if(x.e.classList.contains("conflict")){const a=byId[x.from],b=byId[x.to];issues.push({id:b.id,t:`${cur(b).code} is scheduled no later than its prerequisite ${cur(a).code}`})}});
   [1,2,3,4,5,6,7,8].forEach(k=>{const h=A.filter(c=>c.k===k).reduce((a,c)=>a+c.h,0);if(h>MAXH)issues.push({t:`${termTitle(k)} has ${h} hours (limit ${MAXH})`})});
   lateP.forEach(c=>issues.push({id:c.id,t:`${cur(c).code} falls after Year 3`}));
+  // Future terms can be planned now. Only earlier terms can satisfy standing by then.
+  A.filter(c=>cgeLocked(c)&&!isDone(c.id)).forEach(c=>{
+    const prior=A.reduce((sum,n)=>sum+(isDone(n.id)||n.s<c.s?n.h:0),0);
+    if(prior<required)issues.push({id:c.id,t:`CGE in ${termTitle(c.k)} is scheduled before you reach upper division standing.`});
+  });
   const iss=document.getElementById("issues");
   iss.hidden=!issues.length;if(!issues.length)iss.open=false;
   document.getElementById("issuesSum").textContent=`${issues.length} issue${issues.length===1?"":"s"}`;
@@ -871,13 +901,14 @@ function refresh(){
 // ===== DETAILS PANEL AND SELECTION =====
 let current=null;
 const panel=document.getElementById("panel");
-const EMPTY=`<p class="empty">No course selected. Tap any box above, or use Tab and Enter to move through courses. With “Drag to rearrange” on, arrow keys move the focused box. Drag a course into Credit by exam, or select it and choose “I tested out of this”.</p>`;
+const EMPTY=`<p class="empty">No course selected. Tap any box above, or use Tab and Enter to move through courses. Use the arrow keys to move the focused box. Drag a course into Credit by exam, or select it and choose “I tested out of this”.</p>`;
 function chips(list){if(!list.length)return `<p class="none">None</p>`;return `<ul>${list.map(x=>`<li><button type="button" class="chip" data-id="${x.id}">${isDone(x.id)?"✓ ":isProg(x.id)?"◐ ":""}${x.label}</button></li>`).join("")}</ul>`}
 function statusLine(id){
   if(isExam(byId[id]))return "You earned credit for this by exam.";
   if(done.has(id))return "You’ve completed this course.";
   if(isProg(id))return "You’re taking this now.";
   const c=byId[id];
+  if(cgeLocked(c))return "";
   if(isAvail(id))return [...preA(c),...coA(c)].some(p=>isProg(p.id))?"You can take this next, once your current courses finish.":"You can take this now.";
   const miss=preA(c).filter(p=>!doneOrProg(p.id)).map(lab);
   const coMiss=coA(c).filter(p=>!doneOrProg(p.id)&&!preMet(p.id)).map(lab);
@@ -912,20 +943,20 @@ function render(id){
     <button type="button" class="panel-close" id="panelClose" aria-label="Close details">×</button>
     <div>
       <div class="ph"><h2>${L.code}</h2><span>${L.name}</span></div>
-      <p class="meta">${c.h} hour${c.h>1?"s":""}, ${where}. ${d?`End of a ${d}-course chain`:"No prerequisites"}${D.size?`; ${D.size} later course${D.size>1?"s":""} depend on it`:""}.${c.note?` ${c.note}`:""}</p>
+      <p class="meta">${c.h} hour${c.h>1?"s":""}, ${where}. ${c.track==="cge"?"":d?`End of a ${d}-course chain`:"No prerequisites"}${D.size?`; ${D.size} later course${D.size>1?"s":""} depend on it`:""}${c.track==="cge"?"":"."}${c.note?` ${c.note}`:""}</p>
       ${late.length?`<p class="meta warn">Placed no later than ${late.join(", ")}, which must come first.</p>`:""}
       ${tooEarly.length?`<p class="meta warn">Needs to come before ${tooEarly.join(", ")}.</p>`:""}
       <p class="stat">${statusLine(id)}</p>
       <div class="row-actions">
         ${ex?`<button type="button" class="act" data-pact="unexam">Remove exam credit</button>`
-          :`<div class="seg-btns" role="group" aria-label="Status of ${L.code}">${[["none","Not started"],["prog","In progress"],["done","Completed"]].map(([v,t])=>`<button type="button" data-pact="${v}" aria-pressed="${st===v}">${t}</button>`).join("")}</div>
-            <button type="button" class="linkbtn" data-pact="exam">I tested out of this</button>`}
+          :`<div class="seg-btns" role="group" aria-label="Status of ${L.code}">${[["none","Not started"],["prog","In progress"],["done","Completed"]].map(([v,t])=>`<button type="button" data-pact="${v}" aria-pressed="${st===v}"${v!=="none"&&cgeLocked(c)?" disabled":""}>${t}</button>`).join("")}</div>
+            <button type="button" class="linkbtn" data-pact="exam"${cgeLocked(c)?" disabled":""}>I tested out of this</button>`}
         ${chainOpen?`<button type="button" class="linkbtn" data-pact="chain">Mark everything before it completed</button>`:""}
         ${c.track==="premed"?`<a class="linkbtn" href="#premed">Pre-med requirements</a>`:""}
       </div>
     </div>
     <div>
-      <h3><i class="dot" style="background:var(--anc)"></i>Needs first</h3>${chips(pre)}
+      <h3><i class="dot" style="background:var(--anc)"></i>Needs first</h3>${c.track==="cge"?`<p>${cgeRequirement}</p>`:chips(pre)}
       ${coList.length?`<h3><i class="dot" style="background:var(--co)"></i>Take with (or before)</h3>${chips(coList)}`:""}
     </div>
     <div>
@@ -1067,14 +1098,14 @@ function rowDetail(c){
     ${late.length?`<p class="warn">Placed no later than ${late.join(", ")}, which must come first.</p>`:""}
     ${tooEarly.length?`<p class="warn">Needs to come before ${tooEarly.join(", ")}.</p>`:""}
     <p class="stat">${statusLine(id)}</p>
-    <div class="dl"><span>Prerequisites</span><div>${chipL(pre)}</div></div>
+    <div class="dl"><span>Prerequisites</span><div>${c.track==="cge"?cgeRequirement:chipL(pre)}</div></div>
     ${co.length?`<div class="dl"><span>Co-requisites</span><div>${chipL(co)}</div></div>`:""}
     <div class="dl"><span>Unlocks</span><div>${chipL(un)}</div></div>
     <div class="row-actions">
       ${ex?`<button type="button" class="act primary" data-act="unexam" data-id="${id}" data-fk="act:${id}:unexam">Remove exam credit</button>`
-        :`<div class="seg-btns" role="group" aria-label="Status of ${cur(c).code}">${[["none","Not started"],["prog","In progress"],["done","Completed"]].map(([v,t])=>`<button type="button" data-act="${v}" data-id="${id}" data-fk="act:${id}:${v}" aria-pressed="${st===v}">${t}</button>`).join("")}</div>
-          <button type="button" class="act" data-act="exam" data-id="${id}" data-fk="act:${id}:exam">I tested out of this</button>`}
-      <label class="move">Move to <select data-move="${id}" data-fk="move:${id}">${TERM_ORDER.map(k=>`<option value="${k}"${k===c.k?" selected":""}>${termTitle(k)}</option>`).join("")}</select></label>
+        :`<div class="seg-btns" role="group" aria-label="Status of ${cur(c).code}">${[["none","Not started"],["prog","In progress"],["done","Completed"]].map(([v,t])=>`<button type="button" data-act="${v}" data-id="${id}" data-fk="act:${id}:${v}" aria-pressed="${st===v}"${v!=="none"&&cgeLocked(c)?" disabled":""}>${t}</button>`).join("")}</div>
+          <button type="button" class="act" data-act="exam" data-id="${id}" data-fk="act:${id}:exam"${cgeLocked(c)?" disabled":""}>I tested out of this</button>`}
+      <label class="move">Move to <select data-move="${id}" data-fk="move:${id}">${TERM_ORDER.map(k=>`<option value="${k}"${k===c.k?" selected":""}${k===0&&cgeLocked(c)&&!ex?" disabled":""}>${termTitle(k)}</option>`).join("")}</select></label>
     </div>
   </div>`;
 }
@@ -1161,8 +1192,6 @@ document.getElementById("showCo").addEventListener("change",e=>edges.forEach(x=>
 document.getElementById("showElect").addEventListener("change",()=>{updateNodeVisibility();refresh()});
 document.getElementById("showNext").addEventListener("change",refresh);
 document.querySelectorAll('input[name="mark"]').forEach(i=>i.addEventListener("change",()=>{const on=markMode()!=="off";svg.classList.toggle("marking",on);if(on)clear()}));
-document.getElementById("arrange").addEventListener("change",e=>svg.classList.toggle("arranging",e.target.checked));
-document.getElementById("snap").addEventListener("change",e=>{cfg.snap=e.target.checked;savePrefs();if(e.target.checked){packAll();finishAll()}});
 function twoTap(btn,label,armed,canRun,run){
   let t=null;
   btn.addEventListener("click",()=>{
@@ -1190,7 +1219,6 @@ twoTap(document.getElementById("resetLayout"),"Reset arrangement","Tap again to 
 });
 
 // ===== INITIAL DRAW =====
-svg.classList.toggle("arranging",arranging());
 panel.hidden=true;
 showView(viewFromHash());
 document.body.dataset.view=effView();
