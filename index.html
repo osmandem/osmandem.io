@@ -1169,7 +1169,19 @@ function twoTap(btn,label,armed,canRun,run){
     btn.textContent=armed;t=setTimeout(()=>{t=null;btn.textContent=label},3000);
   });
 }
-twoTap(document.getElementById("resetDone"),"Clear progress","Tap again to clear all",()=>done.size>0||prog.size>0,()=>{done.clear();prog.clear();save();refresh()});
+// Clear progress: completed, in progress, and credit by exam (on both tracks)
+const inExamCol=p=>p&&!p.sum&&colOf(p.x)===0;
+twoTap(document.getElementById("resetDone"),"Clear progress","Tap again to clear all",
+  ()=>done.size>0||prog.size>0||ACT().some(isExam)||C.some(c=>Object.values(c.pos).some(inExamCol)),
+  ()=>{
+    done.clear();prog.clear();save();
+    // Saved exam credit on the other track, or for courses not shown right now, is dropped so they return to their defaults
+    C.forEach(c=>["cge","premed"].forEach(t=>{if(t===cfg.track&&active(c))return;if(inExamCol(c.pos[t]))delete c.pos[t]}));
+    // Exam credit on this track goes back to each course's default semester
+    ACT().filter(isExam).forEach(c=>{const y=bottomOf(c.k0,c);setCol(c,c.k0);c.x=c.x0;c.y=y});
+    if(snapping())packAll();
+    finishAll();
+  });
 twoTap(document.getElementById("resetLayout"),"Reset arrangement","Tap again to reset",()=>true,()=>{
   computeDefaults();
   C.forEach(c=>{if(!active(c))delete c.pos[cfg.track]});
