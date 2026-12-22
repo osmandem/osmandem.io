@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UT Mechanical Engineering prerequisite web, 2026–2028</title>
-<meta name="claude:search" content="An interactive prerequisite map for the UT Austin Mechanical Engineering degree, 2026–2028 catalog, laid out as an eight-semester plan on grid paper. Select a course to trace its prerequisites and what it unlocks, mark finished courses to track progress, drag boxes so they click into semester slots, and collect courses earned by AP, IB, or placement exam in a credit-by-exam column. Works like a course flowchart, degree planner, or prerequisite tree.">
+<meta name="claude:search" content="An interactive prerequisite map and degree planner for UT Austin Mechanical Engineering, 2026–2028 catalog, on grid paper. Trace prerequisites, mark finished courses, drag boxes into semester slots, collect credit-by-exam courses, and switch the electives between Career Gateway Electives and a pre-med track. A second page lists the pre-med requirements in biology, general chemistry, organic chemistry, and biochemistry with options and progress.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
@@ -17,7 +17,7 @@
   color-scheme:light;
   --bg:#EEF1F4; --paper:#F8F9FB; --grid:#DDE3EA; --ink:#1C2530; --muted:#5D6B7A; --line:#B9C3CE;
   --edge:#8E9BAA; --orange:#BF5700;
-  --c-sci:#3E8E4E; --c-me:#1F5FA8; --c-em:#C98A00; --c-core:#C4561D; --c-es:#A5248F; --c-sel:#E0B400;
+  --c-sci:#3E8E4E; --c-me:#1F5FA8; --c-em:#C98A00; --c-core:#C4561D; --c-es:#A5248F; --c-sel:#E0B400; --c-pm:#2B7A74;
   --anc:#BF5700; --desc:#1F7A8C; --co:#7A4BC2;
   --elective-fill:#E3E8EE; --c-mns:#D4C23A; --bad:#C62828; --zone:#E7ECF1;
 }
@@ -26,7 +26,7 @@
     color-scheme:dark;
     --bg:#151A20; --paper:#1B2129; --grid:#252D37; --ink:#E6EBF0; --muted:#99A6B4; --line:#3B4654;
     --edge:#5E6B7A; --orange:#F07A2E;
-    --c-sci:#3F8A4E; --c-me:#2D68B0; --c-em:#B07A00; --c-core:#B4511D; --c-es:#9A2786; --c-sel:#C9A200;
+    --c-sci:#3F8A4E; --c-me:#2D68B0; --c-em:#B07A00; --c-core:#B4511D; --c-es:#9A2786; --c-sel:#C9A200; --c-pm:#2C7F78;
     --anc:#F07A2E; --desc:#3FB4C8; --co:#A684E6;
     --elective-fill:#222A33; --c-mns:#D4C23A; --bad:#FF6B5E; --zone:#20272F;
   }
@@ -35,7 +35,7 @@
   color-scheme:dark;
   --bg:#151A20; --paper:#1B2129; --grid:#252D37; --ink:#E6EBF0; --muted:#99A6B4; --line:#3B4654;
   --edge:#5E6B7A; --orange:#F07A2E;
-  --c-sci:#3F8A4E; --c-me:#2D68B0; --c-em:#B07A00; --c-core:#B4511D; --c-es:#9A2786; --c-sel:#C9A200;
+  --c-sci:#3F8A4E; --c-me:#2D68B0; --c-em:#B07A00; --c-core:#B4511D; --c-es:#9A2786; --c-sel:#C9A200; --c-pm:#2C7F78;
   --anc:#F07A2E; --desc:#3FB4C8; --co:#A684E6;
   --elective-fill:#222A33; --c-mns:#D4C23A; --bad:#FF6B5E; --zone:#20272F;
 }
@@ -44,13 +44,27 @@
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
 main{max-width:1500px;margin:0 auto;padding:28px 20px 48px}
-header{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:18px}
+header{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
 h1{font-stretch:75%;font-weight:800;font-size:clamp(28px,4vw,44px);line-height:1;margin:0;letter-spacing:-0.01em}
 h1 small{display:block;font-stretch:100%;font-weight:500;font-size:15px;color:var(--muted);margin-top:8px;letter-spacing:0}
-.intro{max-width:56ch;color:var(--muted);margin:0;font-size:15px}
+.intro{max-width:60ch;color:var(--muted);margin:0 0 14px;font-size:15px}
+[hidden]{display:none!important}
+/* Page tabs */
+.tabs{display:flex;gap:26px;border-bottom:1px solid var(--line);margin:0 0 16px}
+.tabs a{color:var(--muted);text-decoration:none;font-weight:650;font-size:15px;padding:8px 0;border-bottom:3px solid transparent;margin-bottom:-1px}
+.tabs a[aria-current="page"]{color:var(--ink);border-bottom-color:var(--orange)}
+.tabs a:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
+/* Track switch */
+.trackrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
+.track{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.track label{position:relative;padding:5px 12px;cursor:pointer;background:var(--paper);color:var(--ink)}
+.track label+label{border-left:1px solid var(--line)}
+.track input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.track label:has(input:checked){background:var(--ink);color:var(--paper);font-weight:600}
+.track label:has(input:focus-visible){outline:2px solid var(--orange);outline-offset:-3px}
 /* ===== CONTROLS AND LEGEND ===== */
 .controls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 10px;font-size:14px}
-.controls label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.controls>label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .controls button{font:inherit;font-size:14px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
 .controls button:focus-visible,.controls input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
 .legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--muted);margin:0 0 10px}
@@ -72,12 +86,10 @@ svg#web{display:block;width:100%;min-width:1320px;height:auto;user-select:none;-
 .drop-col.on{opacity:.09}
 .slot{fill:none;stroke:var(--orange);stroke-width:2;stroke-dasharray:6 4;opacity:0;pointer-events:none}
 .slot.on{opacity:.9}
-/* Lines */
 .edge{fill:none;stroke:var(--edge);stroke-width:1.3;opacity:.55;transition:opacity .15s,stroke .15s}
 .edge.co{stroke:var(--co);stroke-dasharray:5 4;opacity:.7}
 .edge.conflict{stroke:var(--bad);stroke-dasharray:3 3;stroke-width:1.8;opacity:.95}
-.edge.hide{display:none}
-/* Course boxes */
+.edge.hide,.edge.off{display:none}
 .node{cursor:pointer}
 svg.arranging .node{cursor:grab;touch-action:none}
 .node.dragging{cursor:grabbing}
@@ -94,7 +106,6 @@ svg.arranging .node{cursor:grab;touch-action:none}
 .node:focus{outline:none}
 .node:focus-visible rect.ring{stroke:var(--orange);stroke-width:2.5;opacity:1}
 .ring{fill:none;stroke:transparent;stroke-width:3;opacity:0}
-/* Selection states */
 svg.focusing .edge{opacity:.07}
 svg.focusing .node rect.box{opacity:.22}
 svg.focusing .node .code,svg.focusing .node .name{opacity:.35}
@@ -139,57 +150,100 @@ svg.focusing .edge.on-co{opacity:1;stroke:var(--co);stroke-width:2}
 svg:not(.focusing) .node.done:not(.exam) rect.box{opacity:.5}
 svg:not(.focusing) .node.avail rect.ring{stroke:var(--orange);opacity:1;stroke-dasharray:5 3;stroke-width:2}
 svg.marking .node{cursor:copy}
+/* ===== PRE-MED PAGE ===== */
+.req{display:grid;grid-template-columns:minmax(140px,210px) minmax(0,1.3fr) minmax(0,1fr);gap:14px 36px;padding:22px 0;border-top:1px solid var(--line)}
+.req h2{font-stretch:75%;font-weight:800;font-size:27px;line-height:1.05;margin:0}
+.req .hrs{color:var(--muted);font-size:14px;margin:6px 0 0}
+.grp{margin:0 0 16px}
+.grp:last-child{margin-bottom:0}
+.grp h3{font-size:14px;font-weight:700;margin:0 0 6px}
+.opt{display:flex;gap:8px;align-items:center;cursor:pointer;margin:4px 0;font-size:15px}
+.opt input{accent-color:var(--orange);margin:0}
+.opt input:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.courses{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px 24px}
+.courses.fixed{margin-left:0}
+.course{font:inherit;display:inline-flex;flex-direction:column;align-items:flex-start;gap:1px;border:1px solid var(--line);border-left-width:4px;background:var(--paper);color:var(--ink);border-radius:5px;padding:4px 10px 5px;cursor:pointer;text-align:left}
+.course b{font-stretch:80%;font-size:15px;font-weight:750}
+.course span{font-size:12px;color:var(--muted)}
+.course.ok span{color:var(--ink);font-weight:600}
+.course:disabled{cursor:default;opacity:.65}
+.course:not(:disabled):hover{border-color:var(--ink)}
+.course:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.muted{color:var(--muted);font-size:13px;margin:4px 0 0}
+.notes{margin:0;padding-left:18px;font-size:14px;color:var(--muted)}
+.notes li{margin:0 0 7px}
+.pm-top .msg{flex:1 1 320px;font-size:14px;color:var(--muted);margin:0}
+.pm-top .msg b{color:var(--ink)}
 @media (prefers-reduced-motion:reduce){.bar i,.edge,.node rect.box{transition:none}}
-@media (max-width:820px){.panel{grid-template-columns:1fr}}
+@media (max-width:820px){.panel,.req{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>Mechanical Engineering prerequisite web
-      <small>UT Austin, 2026–2028 catalog, eight-semester plan, 126 hours</small></h1>
-    <p class="intro">Select a course to trace everything you need before it (orange) and everything it opens up later (teal). Drag boxes into place to build your own plan; a dashed red line flags a prerequisite placed too late. Drop courses you tested out of in the Credit by exam column on the left, and they count as completed.</p>
+      <small id="subtitle">UT Austin, 2026–2028 catalog, eight-semester plan</small></h1>
+    <div class="trackrow"><span>Electives track</span>
+      <div class="track" role="radiogroup" aria-label="Electives track">
+        <label><input type="radio" name="track" value="cge">Career Gateway</label>
+        <label><input type="radio" name="track" value="premed">Pre-med</label>
+      </div>
+    </div>
   </header>
+  <nav class="tabs" aria-label="Pages">
+    <a href="#plan" id="tab-plan">Degree plan</a>
+    <a href="#premed" id="tab-premed">Pre-med requirements</a>
+  </nav>
 
-  <section class="progress" aria-label="Degree progress">
-    <div class="pct" id="pct">0%</div>
-    <div class="bar" id="bar" role="progressbar" aria-label="Degree completion by credit hours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barFill"></i></div>
-    <div class="pstats" id="pstats" aria-live="polite"></div>
-    <button type="button" id="resetDone">Clear completed</button>
+  <!-- ===== PAGE 1: DEGREE PLAN ===== -->
+  <section id="view-plan">
+    <p class="intro">Select a course to trace everything you need before it (orange) and everything it opens up later (teal). Drag boxes into place to build your own plan; a dashed red line flags a prerequisite placed too late. Drop courses you tested out of in Credit by exam. Switch the electives track to swap the Career Gateway Electives for pre-med courses.</p>
+    <section class="progress" aria-label="Degree progress">
+      <div class="pct" id="pct">0%</div>
+      <div class="bar" id="bar" role="progressbar" aria-label="Degree completion by credit hours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barFill"></i></div>
+      <div class="pstats" id="pstats" aria-live="polite"></div>
+      <button type="button" id="resetDone">Clear completed</button>
+    </section>
+    <div class="controls">
+      <label><input type="checkbox" id="arrange" checked> Drag to rearrange</label>
+      <label><input type="checkbox" id="snap" checked> Click into semester slots</label>
+      <label><input type="checkbox" id="markMode"> Tap courses to mark completed</label>
+      <label><input type="checkbox" id="showNext" checked> Outline what I can take next</label>
+      <label><input type="checkbox" id="showCo" checked> Show co-requisites</label>
+      <label><input type="checkbox" id="showElect" checked> Show electives and core</label>
+      <button type="button" id="clear">Clear selection</button>
+      <button type="button" id="resetLayout">Reset arrangement</button>
+    </div>
+    <div class="legend" aria-label="Legend">
+      <span><i class="sw" style="background:var(--c-sci)"></i>Math &amp; science</span>
+      <span><i class="sw" style="background:var(--c-me)"></i>Mechanical Engineering</span>
+      <span><i class="sw" style="background:var(--c-em)"></i>Engineering Mechanics</span>
+      <span><i class="sw" style="background:var(--c-es)"></i>Writing flag</span>
+      <span><i class="sw" style="background:var(--c-core)"></i>Core curriculum</span>
+      <span><i class="sw" style="background:var(--c-mns)"></i>Math / science elective</span>
+      <span id="lg-cge"><i class="sw el"></i>Career Gateway Elective</span>
+      <span id="lg-pm"><i class="sw" style="background:var(--c-pm)"></i>Pre-med</span>
+      <span><i class="ln"></i>Prerequisite</span>
+      <span><i class="ln dash"></i>Co-requisite</span>
+      <span><i class="ln bad"></i>Prerequisite out of order</span>
+    </div>
+    <div class="board" id="board"><svg id="web" role="img" aria-label="Network of courses arranged by semester with prerequisite and co-requisite links"></svg></div>
+    <section class="panel" id="panel" aria-live="polite"></section>
+    <p class="note">Read from the official flowchart: where it lists “M 408D/L” or “M 408D/M”, either course satisfies the requirement, and the line is drawn from M 408D. The chart lists “PHY 103N” for M E 340, which is drawn here as PHY 105N. Career Gateway Electives have prerequisites that vary by track. Prerequisite lines between pre-med courses are approximate, so check the UT course schedule. Credit by exam depends on your exact test and score. Your arrangement, choices, and completed courses are saved in this browser only. Confirm requirements with the M E Academic Advising Office (ETC 2.146).</p>
   </section>
 
-  <div class="controls">
-    <label><input type="checkbox" id="arrange" checked> Drag to rearrange</label>
-    <label><input type="checkbox" id="snap" checked> Click into semester slots</label>
-    <label><input type="checkbox" id="markMode"> Tap courses to mark completed</label>
-    <label><input type="checkbox" id="showNext" checked> Outline what I can take next</label>
-    <label><input type="checkbox" id="showCo" checked> Show co-requisites</label>
-    <label><input type="checkbox" id="showElect" checked> Show electives and core</label>
-    <button type="button" id="clear">Clear selection</button>
-    <button type="button" id="resetLayout">Reset arrangement</button>
-  </div>
-  <div class="legend" aria-label="Legend">
-    <span><i class="sw" style="background:var(--c-sci)"></i>Math &amp; science</span>
-    <span><i class="sw" style="background:var(--c-me)"></i>Mechanical Engineering</span>
-    <span><i class="sw" style="background:var(--c-em)"></i>Engineering Mechanics</span>
-    <span><i class="sw" style="background:var(--c-es)"></i>Writing flag</span>
-    <span><i class="sw" style="background:var(--c-core)"></i>Core curriculum</span>
-    <span><i class="sw" style="background:var(--c-mns)"></i>Math / science elective</span>
-    <span><i class="sw el"></i>Career Gateway Elective</span>
-    <span><i class="ln"></i>Prerequisite</span>
-    <span><i class="ln dash"></i>Co-requisite</span>
-    <span><i class="ln bad"></i>Prerequisite out of order</span>
-  </div>
-
-  <div class="board"><svg id="web" role="img" aria-label="Network of courses arranged by semester with prerequisite and co-requisite links"></svg></div>
-
-  <section class="panel" id="panel" aria-live="polite"></section>
-
-  <p class="note">Read from the official flowchart: where it lists “M 408D/L” or “M 408D/M”, either course satisfies the requirement, and the line is drawn from M 408D. The chart lists “PHY 103N” for M E 340, which is drawn here as PHY 105N. Career Gateway Electives have prerequisites that vary by track. Credit by exam depends on your exact test and score, so check UT’s credit-by-exam charts before counting on it. Your arrangement and completed courses are saved in this browser only. Confirm requirements with the M E Academic Advising Office (ETC 2.146).</p>
+  <!-- ===== PAGE 2: PRE-MED REQUIREMENTS ===== -->
+  <section id="view-premed" hidden>
+    <section class="progress pm-top" id="pmTop" aria-live="polite"></section>
+    <div id="pmReqs"></div>
+    <p class="note">Your choices here decide which pre-med courses appear on the degree plan when the pre-med track is on. Whether any of these courses can also count toward your M E degree is a question for M E advising, and medical school requirements are worth confirming with the Health Professions Office (HPO) and your target schools.</p>
+  </section>
 </main>
 
 <script>
 // ===== COURSE DATA =====
+// s = default semester (0 = Year 1 Fall). track: "cge" or "premed" courses appear only on that track.
+// opt: [choice, value] means the course appears only when that pre-med option is chosen.
 const SEMS=["Fall","Spring","Fall","Spring","Fall","Spring","Fall","Spring"];
 const C=[
  {id:"M408C",code:"M 408C",name:"Differential & Integral Calculus",h:4,s:0,cat:"sci",pre:[],co:[],note:"Requires a 70+ on the UT Math Assessment."},
@@ -225,28 +279,66 @@ const C=[
  {id:"ME338",code:"M E 338",name:"Machine Elements",h:3,s:5,cat:"me",pre:["EM319","ME334"],co:[]},
  {id:"ME339",code:"M E 339",name:"Heat Transfer",h:3,s:5,cat:"me",pre:["ME318M","ME330","ME130L"],co:["ME139L"]},
  {id:"ME139L",code:"M E 139L",name:"Experimental Heat Transfer",h:1,s:5,cat:"me",pre:[],co:["ME339"]},
- {id:"CGE1",code:"CGE",name:"Career Gateway Elective",h:3,s:5,cat:"cge",pre:[],co:[],el:true,note:"Prerequisites vary with each track."},
+ {id:"CGE1",code:"CGE",name:"Career Gateway Elective",h:3,s:5,cat:"cge",track:"cge",pre:[],co:[],el:true,note:"Prerequisites vary with each track."},
  {id:"ME344",code:"M E 344",name:"Dynamic Systems and Controls",h:3,s:6,cat:"me",pre:["M427J","ME318M","ME314D","ME340","ME140L"],co:["ME144L"]},
  {id:"ME144L",code:"M E 144L",name:"Dynamic Systems & Controls Lab",h:1,s:6,cat:"me",pre:[],co:["ME344"]},
  {id:"ME353",code:"M E 353",name:"Engineering Finance",h:3,s:6,cat:"me",pre:["ME335"],co:[]},
  {id:"ME366J",code:"M E 366J",name:"ME Design Methodology",h:3,s:6,cat:"me",pre:["ME302","ES333T","ME330","ME130L","ME335","ME338","ME339","ME139L","ME340","ME140L"],co:[],note:"Writing flag course."},
- {id:"CGE2",code:"CGE",name:"Career Gateway Elective",h:3,s:6,cat:"cge",pre:[],co:[],el:true,note:"Prerequisites vary with each track."},
+ {id:"CGE2",code:"CGE",name:"Career Gateway Elective",h:3,s:6,cat:"cge",track:"cge",pre:[],co:[],el:true,note:"Prerequisites vary with each track."},
  {id:"GOV312",code:"GOV 312L/P",name:"Topics in Government",h:3,s:6,cat:"core",pre:[],co:[],el:true},
  {id:"ME466E",code:"M E 466E",name:"Senior Design Project",h:4,s:7,cat:"me",pre:["ME344","ME144L","ME353","ME366J"],co:[],note:"Writing flag course."},
- {id:"CGE3",code:"CGE",name:"Career Gateway Elective",h:3,s:7,cat:"cge",pre:[],co:[],el:true,note:"Prerequisites vary with each track."},
- {id:"CGE4",code:"CGE",name:"Career Gateway Elective",h:3,s:7,cat:"cge",pre:[],co:[],el:true,note:"Prerequisites vary with each track."},
+ {id:"CGE3",code:"CGE",name:"Career Gateway Elective",h:3,s:7,cat:"cge",track:"cge",pre:[],co:[],el:true,note:"Prerequisites vary with each track."},
+ {id:"CGE4",code:"CGE",name:"Career Gateway Elective",h:3,s:7,cat:"cge",track:"cge",pre:[],co:[],el:true,note:"Prerequisites vary with each track."},
  {id:"MNS",code:"Math / Nat. Sci.",name:"Elective from ABET approved list",h:3,s:7,cat:"mns",pre:[],co:[],el:true},
- {id:"E316",code:"E 316",name:"Masterworks of Literature (L/M/N/P)",h:3,s:7,cat:"core",pre:["RHE306"],co:[]}
+ {id:"E316",code:"E 316",name:"Masterworks of Literature (L/M/N/P)",h:3,s:7,cat:"core",pre:["RHE306"],co:[]},
+ // ----- Pre-med track (prerequisite links are approximate) -----
+ {id:"BIO311C",code:"BIO 311C",name:"Introductory Biology I",h:3,s:1,cat:"pm",track:"premed",opt:["bioLec","std"],pre:[],co:[]},
+ {id:"BIO315H",code:"BIO 315H",name:"Advanced Intro Biology I (Honors)",h:3,s:1,cat:"pm",track:"premed",opt:["bioLec","honors"],pre:[],co:[]},
+ {id:"CH302",code:"CH 302",name:"Principles of Chemistry II",h:3,s:2,cat:"pm",track:"premed",pre:["CH301"],co:[]},
+ {id:"CH204",code:"CH 204",name:"Intro to Chemical Practice",h:2,s:2,cat:"pm",track:"premed",opt:["chemLab","204"],pre:[],co:["CH302"]},
+ {id:"CH104M",code:"CH 104M",name:"General Chemistry Lab I",h:1,s:0,cat:"pm",track:"premed",opt:["chemLab","104"],pre:[],co:["CH301"],note:"The chemistry department recommends taking it in the same semester as its lecture."},
+ {id:"CH104N",code:"CH 104N",name:"General Chemistry Lab II",h:1,s:2,cat:"pm",track:"premed",opt:["chemLab","104"],pre:["CH104M"],co:["CH302"],note:"The chemistry department recommends taking it in the same semester as its lecture."},
+ {id:"BIO311D",code:"BIO 311D",name:"Introductory Biology II",h:3,s:3,cat:"pm",track:"premed",opt:["bioLec","std"],pre:["BIO311C"],co:[]},
+ {id:"BIO325H",code:"BIO 325H",name:"Genetics (Honors)",h:3,s:3,cat:"pm",track:"premed",opt:["bioLec","honors"],pre:["BIO315H"],co:[]},
+ {id:"BIO206L",code:"BIO 206L",name:"Introductory Biology Lab",h:2,s:3,cat:"pm",track:"premed",opt:["bioLab","206L"],pre:[],co:["BIO311C","BIO315H"],note:"Transfer students may use BIO 206LA + BIO 206LB."},
+ {id:"CH320M",code:"CH 320M",name:"Organic Chemistry I",h:3,s:4,cat:"pm",track:"premed",pre:["CH302"],co:[]},
+ {id:"BIO325",code:"BIO 325",name:"Genetics",h:3,s:5,cat:"pm",track:"premed",opt:["bioLec","std"],pre:["BIO311C","BIO311D"],co:[],note:"Not required by every medical school unless its website says so, but it’s the prerequisite for many upper-division biology courses at UT."},
+ {id:"CH320N",code:"CH 320N",name:"Organic Chemistry II",h:3,s:5,cat:"pm",track:"premed",pre:["CH320M"],co:[]},
+ {id:"CH220C",code:"CH 220C",name:"Organic Chemistry Lab",h:2,s:5,cat:"pm",track:"premed",pre:["CH320M","CH204","CH104N"],co:[],note:"Seats can be limited, so register as soon as you meet the prerequisite."},
+ {id:"BIOUD1",code:"UD BIO",name:"Upper-div. BIO/INB/MBS elective",h:3,s:6,cat:"pm",track:"premed",pre:["BIO325","BIO325H"],co:[],note:"Choose from anatomy, physiology, genetics, immunology, microbiology, molecular biology, parasitology, or ecology."},
+ {id:"BCH369",code:"BCH 369",name:"Fundamentals of Biochemistry",h:3,s:6,cat:"pm",track:"premed",pre:["CH320M","BIO311C","BIO315H"],co:[]},
+ {id:"BIOUD2",code:"UD BIO",name:"Upper-div. BIO/INB/MBS elective",h:3,s:7,cat:"pm",track:"premed",opt:["bioLec","honors"],pre:["BIO325","BIO325H"],co:[],note:"Choose from anatomy, physiology, genetics, immunology, microbiology, molecular biology, parasitology, or ecology."},
+ {id:"BIOUDL",code:"UD BIO lab",name:"Upper-div. BIO/INB/MBS lab",h:2,s:7,cat:"pm",track:"premed",opt:["bioLab","ud"],pre:["BIO325","BIO325H"],co:[],note:"Must be formal lab coursework; research credit such as BIO/INB/MBS 377 doesn’t count."}
 ];
 const byId=Object.fromEntries(C.map(c=>[c.id,c]));
-const parse=r=>{const[id,label]=r.split("|");return{id,label:label||byId[id].code}};
-C.forEach(c=>{c.preP=c.pre.map(parse);c.coP=c.co.map(parse);c.unlocks=[]});
-C.forEach(c=>c.preP.forEach(p=>byId[p.id].unlocks.push(c.id)));
+const parse=r=>{const[id,label]=r.split("|");return{id,label:label||null}};
+C.forEach(c=>{c.preP=c.pre.map(parse);c.coP=c.co.map(parse);c.unlocksAll=[]});
+C.forEach(c=>c.preP.forEach(p=>byId[p.id].unlocksAll.push(c.id)));
+
+// ===== SETTINGS (saved in this browser) =====
+const cfg={snap:true,track:"cge",bioLec:"std",bioLab:"206L",chemLec:"std",chemLab:"204"};
+const PREF_KEY="ut-me-prefs-v1";
+try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||"{}");for(const k in cfg)if(typeof p[k]===typeof cfg[k])cfg[k]=p[k]}catch(e){}
+function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(cfg))}catch(e){}}
+document.getElementById("snap").checked=cfg.snap;
+const arranging=()=>document.getElementById("arrange").checked;
+const snapping=()=>document.getElementById("snap").checked;
+
+// Which courses are part of the plan right now
+const active=c=>c.track==="cge"?cfg.track==="cge":c.track==="premed"?(cfg.track==="premed"&&(!c.opt||cfg[c.opt[0]]===c.opt[1])):true;
+const ACT=()=>C.filter(active);
+const honorsChem=()=>cfg.track==="premed"&&cfg.chemLec==="honors";
+const cur=c=>(honorsChem()&&(c.id==="CH301"||c.id==="CH302"))?{code:c.code+"H",name:c.name+" (Honors)"}:{code:c.code,name:c.name};
+const lab=p=>p.label||cur(byId[p.id]).code;
+const preA=c=>c.preP.filter(p=>active(byId[p.id]));
+const coA=c=>c.coP.filter(p=>active(byId[p.id]));
+const unlocksA=c=>c.unlocksAll.filter(u=>active(byId[u]));
 
 // ===== GEOMETRY =====
 // Column 0 is "Credit by exam"; columns 1–8 are the eight semesters (c.s = column − 1)
-const FILL={sci:"var(--c-sci)",me:"var(--c-me)",em:"var(--c-em)",core:"var(--c-core)",es:"var(--c-es)",mns:"var(--c-mns)",cge:"var(--elective-fill)"};
+const FILL={sci:"var(--c-sci)",me:"var(--c-me)",em:"var(--c-em)",core:"var(--c-core)",es:"var(--c-es)",mns:"var(--c-mns)",cge:"var(--elective-fill)",pm:"var(--c-pm)"};
 const NCOL=9,COLW=150,NW=128,NH=50,ROWH=68,TOP=78,LEFT=22,MINY=TOP-17;
+const W=LEFT*2+NCOL*COLW;
 const svg=document.getElementById("web");
 const NS="http://www.w3.org/2000/svg";
 const el=(t,a={},p)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e};
@@ -257,44 +349,43 @@ const setCol=(c,k)=>{c.k=k;c.s=k-1};
 const isExam=c=>c.k===0;
 const placeName=k=>k===0?"credit by exam":`Year ${Math.floor((k-1)/2)+1} ${SEMS[k-1]}`;
 const byY=(a,b)=>a.y-b.y||a.x-b.x;
-const W=LEFT*2+NCOL*COLW;
 
-// Default arrangement: catalog order in each semester column
-const rows=Array(NCOL).fill(0);
-C.forEach(c=>{c.k0=c.s+1;c.r=rows[c.k0]++;c.x0=slotX(c.k0);c.y0=TOP+c.r*ROWH;setCol(c,c.k0);c.x=c.x0;c.y=c.y0});
-const BASE_H=TOP+Math.max(...rows)*ROWH+16;
+// Default arrangement: courses in each semester column, in data order
+let BASE_H=0;
+function computeDefaults(){
+  const rows=Array(NCOL).fill(0);
+  C.forEach(c=>{if(active(c))c.y0=TOP+rows[c.k0]++*ROWH});
+  BASE_H=TOP+Math.max(...rows)*ROWH+16;
+}
+C.forEach(c=>{c.k0=c.s+1;c.x0=slotX(c.k0);setCol(c,c.k0);c.x=c.x0;c.y=TOP;c.placed=false});
+computeDefaults();
 let H=BASE_H;
 
-// Preferences and saved arrangement (this browser only)
-const PREF_KEY="ut-me-prefs-v1",LAYOUT_KEY="ut-me-layout-v2",OLD_LAYOUT_KEY="ut-me-layout-v1";
-try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||"{}");if(typeof p.snap==="boolean")document.getElementById("snap").checked=p.snap}catch(e){}
-function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify({snap:snapping()}))}catch(e){}}
+// Saved arrangement: every placed course's position (older saves are migrated)
+const LAYOUT_KEY="ut-me-layout-v3",V2="ut-me-layout-v2",V1="ut-me-layout-v1";
 try{
   let raw=localStorage.getItem(LAYOUT_KEY),shift=0;
-  if(!raw){raw=localStorage.getItem(OLD_LAYOUT_KEY);shift=COLW} // older layouts had no exam column
+  if(!raw){raw=localStorage.getItem(V2);if(!raw){raw=localStorage.getItem(V1);shift=COLW}}
   if(raw){const L=JSON.parse(raw);for(const id in L){const c=byId[id],p=L[id];
-    if(c&&p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){c.x=clampX(p.x+shift);c.y=Math.max(MINY,p.y);setCol(c,colOf(c.x))}}}
+    if(c&&p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){c.x=clampX(p.x+shift);c.y=Math.max(MINY,p.y);setCol(c,colOf(c.x));c.placed=true}}}
 }catch(e){}
+C.forEach(c=>{if(active(c)&&!c.placed){setCol(c,c.k0);c.x=c.x0;c.y=c.y0;c.placed=true}});
 function saveLayout(){
-  try{const L={};C.forEach(c=>{if(c.x!==c.x0||c.y!==c.y0)L[c.id]={x:c.x,y:c.y}});
-    if(Object.keys(L).length)localStorage.setItem(LAYOUT_KEY,JSON.stringify(L));else localStorage.removeItem(LAYOUT_KEY);
-    localStorage.removeItem(OLD_LAYOUT_KEY)}catch(e){}
+  try{const L={};C.forEach(c=>{if(c.placed)L[c.id]={x:c.x,y:c.y}});
+    localStorage.setItem(LAYOUT_KEY,JSON.stringify(L));localStorage.removeItem(V2);localStorage.removeItem(V1)}catch(e){}
 }
-const arranging=()=>document.getElementById("arrange").checked;
-const snapping=()=>document.getElementById("snap").checked;
-
-// Slot logic: each column is a stack of evenly spaced slots
-function pack(k,skip){C.filter(n=>n.k===k&&n!==skip).sort(byY).forEach((n,i)=>{n.x=slotX(k);n.y=TOP+i*ROWH})}
+// Slots: each column is a stack of evenly spaced slots
+function pack(k,skip){C.filter(n=>active(n)&&n.k===k&&n!==skip).sort(byY).forEach((n,i)=>{n.x=slotX(k);n.y=TOP+i*ROWH})}
+function packAll(){for(let k=0;k<NCOL;k++)pack(k)}
 function placeInColumn(c,k,idx){
   const src=c.k;
-  const list=C.filter(n=>n.k===k&&n!==c).sort(byY);
+  const list=C.filter(n=>active(n)&&n.k===k&&n!==c).sort(byY);
   list.splice(Math.max(0,Math.min(list.length,idx)),0,c);
   setCol(c,k);
   list.forEach((n,i)=>{n.x=slotX(k);n.y=TOP+i*ROWH});
   if(src!==k)pack(src,c);
 }
-if(snapping())for(let k=0;k<NCOL;k++)pack(k);
-// Displayed position (px, py) springs toward the target position (x, y)
+if(snapping())packAll();
 C.forEach(c=>{c.px=c.x;c.py=c.y;c.vx=0;c.vy=0});
 
 const defs=el("defs",{},svg);
@@ -305,17 +396,18 @@ const slotRect=el("rect",{class:"slot",x:0,y:0,width:NW,height:NH,rx:6},svg);
 const gEdges=el("g",{},svg), gNodes=el("g",{},svg);
 
 function resize(){
-  H=Math.max(BASE_H,...C.map(c=>c.y+NH+24));
+  H=Math.max(BASE_H,...ACT().map(c=>c.y+NH+24));
   svg.setAttribute("viewBox",`0 0 ${W} ${H}`);
   dropCol.setAttribute("height",H-MINY);
 }
 function drawHeaders(){
   while(gHead.firstChild)gHead.firstChild.remove();
+  const A=ACT();
   el("rect",{class:"exam-zone",x:colX(0)+3,y:8,width:COLW-6,height:H-16,rx:8},gHead);
   const t0=el("text",{x:slotX(0),y:28,class:"sem-label"},gHead);t0.textContent="Credit by exam";
-  const exHrs=C.filter(isExam).reduce((a,c)=>a+c.h,0);
+  const exHrs=A.filter(isExam).reduce((a,c)=>a+c.h,0);
   const s0=el("text",{x:slotX(0),y:50,class:"sem-sub"},gHead);s0.textContent=`AP, IB, placement, ${exHrs} hrs`;
-  if(!C.some(isExam)){
+  if(!A.some(isExam)){
     const cx=colX(0)+COLW/2,h=el("text",{x:cx,y:TOP+22,class:"zone-hint","text-anchor":"middle"},gHead);
     ["Drag courses you","tested out of here"].forEach((s,i)=>{const ts=el("tspan",{x:cx,dy:i?"1.35em":"0"},h);ts.textContent=s});
   }
@@ -324,7 +416,7 @@ function drawHeaders(){
       const t=el("text",{x:slotX(k),y:28,class:"sem-label"},gHead);t.textContent="Year "+((k-1)/2+1);
       if(k>1)el("line",{x1:colX(k),x2:colX(k),y1:14,y2:H-8,class:"year-rule"},gHead);
     }
-    const hrs=C.filter(c=>c.k===k).reduce((a,c)=>a+c.h,0);
+    const hrs=A.filter(c=>c.k===k).reduce((a,c)=>a+c.h,0);
     const s=el("text",{x:slotX(k),y:50,class:"sem-sub"},gHead);s.textContent=`${SEMS[k-1]}, ${hrs} hrs`;
   }
 }
@@ -343,6 +435,7 @@ const seenCo=new Set();
 C.forEach(c=>c.coP.forEach(p=>{const key=[c.id,p.id].sort().join("~");if(seenCo.has(key))return;seenCo.add(key);
   const e=el("path",{d:path(byId[p.id],c),class:"edge co"},gEdges);edges.push({from:p.id,to:c.id,type:"co",e})}));
 function updateEdges(id){edges.forEach(x=>{if(!id||x.from===id||x.to===id)x.e.setAttribute("d",path(byId[x.from],byId[x.to]))})}
+function updateEdgeVisibility(){edges.forEach(x=>x.e.classList.toggle("off",!(active(byId[x.from])&&active(byId[x.to]))))}
 
 // ===== MOTION: boxes spring into their slots with a slight overshoot =====
 const reduceMotion=matchMedia("(prefers-reduced-motion: reduce)");
@@ -372,12 +465,12 @@ C.forEach(c=>{
   const g=el("g",{class:"node"+(c.cat==="cge"?" elective":"")+(c.cat==="mns"?" lightfill":""),tabindex:"0",role:"button"},gNodes);
   el("rect",{class:"ring",x:-4,y:-4,width:NW+8,height:NH+8,rx:9},g);
   el("rect",{class:"box",width:NW,height:NH,rx:6,fill:FILL[c.cat]},g);
-  const t=el("text",{x:9,y:21,class:"code"},g);t.textContent=c.code;
-  const n=el("text",{x:9,y:38,class:"name"},g);n.textContent=trunc(c.name,24);
+  c.tCode=el("text",{x:9,y:21,class:"code"},g);
+  c.tName=el("text",{x:9,y:38,class:"name"},g);
   const ck=el("g",{class:"check",transform:`translate(${NW-11},11)`},g);
   el("circle",{r:8,fill:"var(--ink)"},ck);
   el("path",{d:"M-3.5,0 L-1,2.6 L3.8,-2.8",fill:"none",stroke:"var(--paper)","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"},ck);
-  const ti=el("title",{},g);ti.textContent=`${c.code}: ${c.name}`;
+  c.tTitle=el("title",{},g);
   c.g=g;setPos(c);
   const act=()=>{if(document.getElementById("markMode").checked)toggleDone(c.id);else select(c.id)};
   g.addEventListener("click",ev=>{ev.stopPropagation();if(performance.now()<suppressUntil)return;act()});
@@ -388,7 +481,7 @@ C.forEach(c=>{
     const horiz=ev.key==="ArrowLeft"||ev.key==="ArrowRight";
     const dir=(ev.key==="ArrowLeft"||ev.key==="ArrowUp")?-1:1;
     if(snapping()){
-      const i=C.filter(x=>x.k===c.k).sort(byY).indexOf(c);
+      const i=C.filter(x=>active(x)&&x.k===c.k).sort(byY).indexOf(c);
       if(horiz){const k=Math.max(0,Math.min(NCOL-1,c.k+dir));if(k===c.k)return;placeInColumn(c,k,i)}
       else placeInColumn(c,c.k,i+dir);
     }else if(horiz)c.x=clampX(c.x+dir*(ev.shiftKey?40:10));
@@ -397,6 +490,9 @@ C.forEach(c=>{
   });
   g.addEventListener("pointerdown",ev=>startDrag(ev,c));
 });
+function updateLabels(){C.forEach(c=>{const l=cur(c);c.tCode.textContent=l.code;c.tName.textContent=trunc(l.name,24);c.tTitle.textContent=`${l.code}: ${l.name}`})}
+const visible=c=>active(c)&&!(c.el&&!document.getElementById("showElect").checked);
+function updateNodeVisibility(){C.forEach(c=>{c.g.style.display=visible(c)?"":"none"})}
 
 // ===== DRAGGING =====
 function svgPoint(ev){const p=svg.createSVGPoint();p.x=ev.clientX;p.y=ev.clientY;return p.matrixTransform(svg.getScreenCTM().inverse())}
@@ -427,13 +523,13 @@ function onDrag(ev){
   const k=colOf(c.x);
   dropCol.setAttribute("x",colX(k));
   if(snapping()){
-    const others=C.filter(n=>n.k===k&&n!==c).sort(byY);
+    const others=C.filter(n=>active(n)&&n.k===k&&n!==c).sort(byY);
     const idx=Math.max(0,Math.min(others.length,Math.round((c.y-TOP)/ROWH)));
     const s=drag.slot;
     if(!s||s.k!==k||s.idx!==idx){
       const prevK=s?s.k:drag.k0;
       if(prevK!==k)pack(prevK,c);
-      others.forEach((n,i)=>{n.x=slotX(k);n.y=TOP+(i>=idx?i+1:i)*ROWH}); // open a gap
+      others.forEach((n,i)=>{n.x=slotX(k);n.y=TOP+(i>=idx?i+1:i)*ROWH});
       drag.slot={k,idx};
       slotRect.setAttribute("x",slotX(k));slotRect.setAttribute("y",TOP+idx*ROWH);
       kick();
@@ -460,15 +556,11 @@ function cancelDrag(ev){
   if(snapping()){if(slot&&slot.k!==k0)pack(slot.k);pack(k0)}
   kick();reorderNodes();
 }
-function finishMove(c){
-  c.x=clampX(c.x);c.y=Math.max(MINY,c.y);setCol(c,colOf(c.x));
-  kick();saveLayout();resize();drawHeaders();reorderNodes();refresh();
-}
+function finishMove(c){c.x=clampX(c.x);c.y=Math.max(MINY,c.y);setCol(c,colOf(c.x));finishAll()}
 function finishAll(){kick();saveLayout();resize();drawHeaders();reorderNodes();refresh()}
-// Move a course to the end of a column (used by the exam-credit buttons)
 function sendTo(c,k){
   if(snapping())placeInColumn(c,k,Infinity);
-  else{const ys=C.filter(n=>n.k===k&&n!==c).map(n=>n.y);setCol(c,k);c.x=slotX(k);c.y=ys.length?Math.max(...ys)+ROWH:TOP}
+  else{const ys=C.filter(n=>active(n)&&n.k===k&&n!==c).map(n=>n.y);setCol(c,k);c.x=slotX(k);c.y=ys.length?Math.max(...ys)+ROWH:TOP}
   finishMove(c);
 }
 function reorderNodes(){
@@ -477,44 +569,67 @@ function reorderNodes(){
   if(f&&f.classList&&f.classList.contains("node"))f.focus({preventScroll:true});
 }
 
+// ===== TRACK AND OPTION CHANGES =====
+function applyConfig(){
+  for(const k in depthMemo)delete depthMemo[k];
+  computeDefaults();
+  // Newly shown courses start at the bottom of their default semester, then slot in
+  C.forEach(c=>{
+    if(!active(c)||c.placed)return;
+    const ys=C.filter(n=>active(n)&&n.placed&&n.k===c.k0).map(n=>n.y);
+    setCol(c,c.k0);c.x=c.x0;c.y=ys.length?Math.max(...ys)+ROWH:TOP;
+    c.px=c.x;c.py=c.y;c.vx=c.vy=0;c.placed=true;setPos(c);
+  });
+  if(snapping())packAll();
+  updateLabels();updateNodeVisibility();updateEdgeVisibility();
+  document.querySelectorAll('input[name="track"]').forEach(i=>{i.checked=i.value===cfg.track});
+  document.getElementById("lg-cge").hidden=cfg.track!=="cge";
+  document.getElementById("lg-pm").hidden=cfg.track!=="premed";
+  if(current&&!active(byId[current]))clear();
+  finishAll();
+}
+function setTrack(t){if(cfg.track===t)return;cfg.track=t;savePrefs();applyConfig()}
+document.querySelectorAll('input[name="track"]').forEach(i=>i.addEventListener("change",()=>{if(i.checked)setTrack(i.value)}));
+
 // ===== RELATIONSHIP HELPERS =====
-function ancestors(id,set=new Set()){byId[id].preP.forEach(p=>{if(!set.has(p.id)){set.add(p.id);ancestors(p.id,set)}});return set}
-function descendants(id,set=new Set()){byId[id].unlocks.forEach(u=>{if(!set.has(u)){set.add(u);descendants(u,set)}});return set}
+function ancestors(id,set=new Set()){preA(byId[id]).forEach(p=>{if(!set.has(p.id)){set.add(p.id);ancestors(p.id,set)}});return set}
+function descendants(id,set=new Set()){unlocksA(byId[id]).forEach(u=>{if(!set.has(u)){set.add(u);descendants(u,set)}});return set}
 const depthMemo={};
-function depth(id){if(id in depthMemo)return depthMemo[id];const d=byId[id].preP.length?1+Math.max(...byId[id].preP.map(p=>depth(p.id))):0;return depthMemo[id]=d}
-const coPartners=id=>{const s=new Set(byId[id].coP.map(p=>p.id));C.forEach(c=>c.coP.forEach(p=>{if(p.id===id)s.add(c.id)}));return s};
+function depth(id){if(id in depthMemo)return depthMemo[id];const P=preA(byId[id]);const d=P.length?1+Math.max(...P.map(p=>depth(p.id))):0;return depthMemo[id]=d}
+const coPartners=id=>{const s=new Set(coA(byId[id]).map(p=>p.id));ACT().forEach(c=>coA(c).forEach(p=>{if(p.id===id)s.add(c.id)}));return s};
 
 // ===== PROGRESS TRACKING =====
-// A course counts as completed if you marked it or it sits in the Credit by exam column
 const KEY="ut-me-completed-v1";
 let done=new Set();
 try{const raw=localStorage.getItem(KEY);if(raw)JSON.parse(raw).forEach(id=>{if(byId[id])done.add(id)})}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}}
 const isDone=id=>done.has(id)||isExam(byId[id]);
-const preMet=id=>byId[id].preP.every(p=>isDone(p.id));
-const isAvail=id=>!isDone(id)&&preMet(id)&&byId[id].coP.every(p=>isDone(p.id)||preMet(p.id));
-const visible=c=>!(c.el&&!document.getElementById("showElect").checked);
-const TOTAL=C.reduce((a,c)=>a+c.h,0);
+const preMet=id=>preA(byId[id]).every(p=>isDone(p.id));
+const isAvail=id=>!isDone(id)&&preMet(id)&&coA(byId[id]).every(p=>isDone(p.id)||preMet(p.id));
 function toggleDone(id){if(isExam(byId[id]))return;done.has(id)?done.delete(id):done.add(id);save();refresh()}
 function refresh(){
-  const showNext=document.getElementById("showNext").checked;
-  C.forEach(c=>{const d=isDone(c.id),ex=isExam(c);
+  const A=ACT(),showNext=document.getElementById("showNext").checked;
+  A.forEach(c=>{const d=isDone(c.id),ex=isExam(c);
     c.g.classList.toggle("done",d);c.g.classList.toggle("exam",ex);
     c.g.classList.toggle("avail",showNext&&isAvail(c.id));
-    c.g.setAttribute("aria-label",`${c.code}, ${c.name}, ${ex?"credit by exam":placeName(c.k)+(d?", completed":"")}`)});
+    c.g.setAttribute("aria-label",`${cur(c).code}, ${cur(c).name}, ${ex?"credit by exam":placeName(c.k)+(d?", completed":"")}`)});
   let nBad=0;
-  edges.forEach(x=>{if(x.type!=="pre")return;const a=byId[x.from],b=byId[x.to];const bad=!isExam(b)&&a.s>=b.s;x.e.classList.toggle("conflict",bad);if(bad)nBad++});
-  const doneC=C.filter(c=>isDone(c.id)),nEx=C.filter(isExam).length;
+  edges.forEach(x=>{const a=byId[x.from],b=byId[x.to];const bad=x.type==="pre"&&active(a)&&active(b)&&!isExam(b)&&a.s>=b.s;x.e.classList.toggle("conflict",bad);if(bad)nBad++});
+  const total=A.reduce((a,c)=>a+c.h,0);
+  const doneC=A.filter(c=>isDone(c.id)),nEx=A.filter(isExam).length;
   const hrs=doneC.reduce((a,c)=>a+c.h,0);
-  const pct=Math.floor(hrs/TOTAL*100);
+  const pct=total?Math.floor(hrs/total*100):0;
+  document.getElementById("subtitle").textContent=`UT Austin, 2026–2028 catalog, eight-semester plan, ${total} hours${cfg.track==="premed"?" with the pre-med track":""}`;
   document.getElementById("pct").textContent=pct+"%";
-  document.getElementById("barFill").style.width=(hrs/TOTAL*100)+"%";
+  document.getElementById("barFill").style.width=(total?hrs/total*100:0)+"%";
   document.getElementById("bar").setAttribute("aria-valuenow",pct);
-  const nAvail=C.filter(c=>visible(c)&&isAvail(c.id)).length;
-  document.getElementById("pstats").innerHTML=`<b>${hrs}</b> of ${TOTAL} credit hours and <b>${doneC.length}</b> of ${C.length} courses completed${nEx?`, including ${nEx} by exam`:""}. ${nAvail} course${nAvail===1?" is":"s are"} open to take next.`+
+  const nAvail=A.filter(c=>visible(c)&&isAvail(c.id)).length;
+  document.getElementById("pstats").innerHTML=`<b>${hrs}</b> of ${total} credit hours and <b>${doneC.length}</b> of ${A.length} courses completed${nEx?`, including ${nEx} by exam`:""}. ${nAvail} course${nAvail===1?" is":"s are"} open to take next.`+
     (nBad?` <span class="warn">${nBad} prerequisite${nBad===1?" is":"s are"} placed in the same or a later semester than the course that needs ${nBad===1?"it":"them"}.</span>`:"");
   if(current)render(current);
+  renderPremed();
 }
+
 // ===== DETAILS PANEL AND SELECTION =====
 let current=null;
 const panel=document.getElementById("panel");
@@ -525,15 +640,15 @@ function statusLine(id){
   if(done.has(id))return "You’ve completed this course.";
   if(isAvail(id))return "You can take this now.";
   const c=byId[id];
-  const miss=c.preP.filter(p=>!isDone(p.id)).map(p=>p.label);
-  const coMiss=c.coP.filter(p=>!isDone(p.id)&&!preMet(p.id)).map(p=>p.label);
+  const miss=preA(c).filter(p=>!isDone(p.id)).map(lab);
+  const coMiss=coA(c).filter(p=>!isDone(p.id)&&!preMet(p.id)).map(lab);
   let s=miss.length?`Still needs ${miss.join(", ")}.`:"";
   if(coMiss.length)s+=` Co-requisite not yet open: ${coMiss.join(", ")}.`;
   return s.trim();
 }
 function select(id){if(current===id){clear();return}render(id)}
 function render(id){
-  current=id;const c=byId[id],ex=isExam(c);
+  current=id;const c=byId[id],ex=isExam(c),L=cur(c);
   const A=ancestors(id),D=descendants(id),P=coPartners(id);
   svg.classList.add("focusing");
   C.forEach(n=>{n.g.classList.toggle("sel",n.id===id);n.g.classList.toggle("anc",A.has(n.id));n.g.classList.toggle("desc",D.has(n.id));n.g.classList.toggle("cop",P.has(n.id)&&!A.has(n.id)&&!D.has(n.id))});
@@ -544,21 +659,23 @@ function render(id){
     e.classList.toggle("on-anc",onA);e.classList.toggle("on-desc",onD);e.classList.toggle("on-co",onC);
     if(type==="pre")e.setAttribute("marker-end",onA?"url(#arrowA)":onD?"url(#arrowD)":"url(#arrow)");
   });
-  const unlocks=c.unlocks.map(u=>({id:u,label:byId[u].code}));
-  const allA=[...A].sort((a,b)=>byId[a].k-byId[b].k).map(a=>({id:a,label:byId[a].code}));
-  const coList=[...P].map(p=>{const own=c.coP.find(x=>x.id===p);return{id:p,label:own?own.label:byId[p].code}});
-  const late=ex?[]:c.preP.filter(p=>byId[p.id].s>=c.s).map(p=>p.label);
-  const tooEarly=c.unlocks.filter(u=>!isExam(byId[u])&&byId[u].s<=c.s).map(u=>byId[u].code);
+  const pre=preA(c).map(p=>({id:p.id,label:lab(p)}));
+  const unlocks=unlocksA(c).map(u=>({id:u,label:cur(byId[u]).code}));
+  const allA=[...A].sort((a,b)=>byId[a].k-byId[b].k).map(a=>({id:a,label:cur(byId[a]).code}));
+  const coList=[...P].map(p=>{const own=coA(c).find(x=>x.id===p);return{id:p,label:own?lab(own):cur(byId[p]).code}});
+  const late=ex?[]:preA(c).filter(p=>byId[p.id].s>=c.s).map(lab);
+  const tooEarly=unlocksA(c).filter(u=>!isExam(byId[u])&&byId[u].s<=c.s).map(u=>cur(byId[u]).code);
   const d=depth(id);
-  const where=ex?"earned by exam":`placed in ${placeName(c.k)}${c.k!==c.k0?` (catalog plan: ${placeName(c.k0)})`:""}`;
+  const where=ex?"earned by exam":`placed in ${placeName(c.k)}${c.k!==c.k0?` (default plan: ${placeName(c.k0)})`:""}`;
   const chainOpen=[...A].some(a=>!isDone(a));
   panel.innerHTML=`
     <div>
-      <h2>${c.code}</h2>
-      <p class="full">${c.name}</p>
+      <h2>${L.code}</h2>
+      <p class="full">${L.name}</p>
       <p class="meta">${c.h} credit hour${c.h>1?"s":""}, ${where}.</p>
       <p class="meta">${d?`Sits at the end of a ${d}-course prerequisite chain.`:"No course prerequisites."} ${D.size?`${D.size} later course${D.size>1?"s":""} depend on it.`:""}</p>
       ${c.note?`<p class="meta">${c.note}</p>`:""}
+      ${c.track==="premed"?`<p class="meta">Part of the pre-med track. <a href="#premed">See pre-med requirements</a>.</p>`:""}
       ${late.length?`<p class="meta warn">Your arrangement puts it no later than ${late.join(", ")}, which must come first.</p>`:""}
       ${tooEarly.length?`<p class="meta warn">It needs to come before ${tooEarly.join(", ")}, which your arrangement places in the same or an earlier semester.</p>`:""}
       <div class="actions">
@@ -571,7 +688,7 @@ function render(id){
       <p class="meta">${statusLine(id)}</p>
     </div>
     <div>
-      <h3><i class="dot" style="background:var(--anc)"></i>Prerequisites (credit for)</h3>${chips(c.preP)}
+      <h3><i class="dot" style="background:var(--anc)"></i>Prerequisites (credit for)</h3>${chips(pre)}
       <h3><i class="dot" style="background:var(--co)"></i>Co-requisites (credit or registration)</h3>${chips(coList)}
     </div>
     <div>
@@ -590,15 +707,115 @@ function clear(){
   edges.forEach(({e,type})=>{e.classList.remove("on-anc","on-desc","on-co");if(type==="pre")e.setAttribute("marker-end","url(#arrow)")});
   panel.innerHTML=EMPTY;
 }
+
+// ===== PRE-MED PAGE =====
+const UD_NOTE="For upper-division biological science electives, choose from anatomy, physiology, genetics, immunology, microbiology, molecular biology, parasitology, or ecology.";
+const PM=[
+ {name:"Biological Sciences",groups:[
+   {key:"bioLec",label:"Lecture",opts:[
+     {v:"std",title:"BIO 311C + BIO 311D + BIO 325 + 3 hrs of UD BIO/INB/MBS elective",ids:["BIO311C","BIO311D","BIO325","BIOUD1"]},
+     {v:"honors",title:"BIO 315H + BIO 325H + 6 hrs of UD BIO/INB/MBS electives",ids:["BIO315H","BIO325H","BIOUD1","BIOUD2"]}]},
+   {key:"bioLab",label:"Lab",opts:[
+     {v:"206L",title:"BIO 206L",ids:["BIO206L"],extra:"Transfer students may use BIO 206LA + BIO 206LB."},
+     {v:"ud",title:"2 hrs of UD BIO/INB/MBS lab",ids:["BIOUDL"]}]}],
+  notes:["BIO 325 isn’t specifically required unless a school’s website says so, but it’s the prerequisite for many upper-division biology courses at UT Austin.",UD_NOTE,
+   "Some NEU major courses may count as upper-division biology for Texas medical schools. Check with HPO for details.",
+   "Labs must be formal lab coursework. Research lab credit, such as BIO/INB/MBS 377, won’t fulfill this requirement.",
+   "As of Fall 2025, BCH 219L and BCH 369L may not satisfy the biology lab requirement at some schools. If either is part of your degree plan, check with your target schools."]},
+ {name:"General Chemistry",groups:[
+   {key:"chemLec",label:"Lecture",opts:[
+     {v:"std",title:"CH 301 + CH 302",ids:["CH301","CH302"]},
+     {v:"honors",title:"CH 301H + CH 302H",ids:["CH301","CH302"]}],majors:"Chemistry majors take CH 301C + CH 302C."},
+   {key:"chemLab",label:"Lab",opts:[
+     {v:"204",title:"CH 204",ids:["CH204"]},
+     {v:"104",title:"CH 104M + CH 104N",ids:["CH104M","CH104N"]}]}],
+  notes:["The chemistry department recommends taking each 1-hour general chemistry lab in the same semester as its lecture.",
+   "CH 301 is already part of the M E degree, so only the second semester adds hours here."]},
+ {name:"Organic Chemistry",groups:[
+   {label:"Lecture",fixed:["CH320M","CH320N"],majors:"Chemistry majors take CH 328M + CH 328N."},
+   {label:"Lab",fixed:["CH220C"],majors:"Chemistry majors take CH 128K + CH 128L."}],
+  notes:["Seats in CH 220C can be limited, so try to register as soon as you meet the prerequisite. If you’re graduating and can’t get a seat, email Chemistry Student Services for guidance."]},
+ {name:"Biochemistry",groups:[
+   {label:"Lecture",fixed:["BCH369"],majors:"Biochemistry majors take BCH 339F."}],
+  notes:["TMDSAS changed how it counts biological science, chemistry, and biochemistry, so some schools may let BCH count toward 3 hours of biology or chemistry in addition to the biochemistry requirement.",
+   "Even so, it’s safest not to double count BCH: make sure you have the required biology and chemistry hours without it."]}
+];
+const groupIds=g=>g.fixed||g.opts.find(o=>o.v===cfg[g.key]).ids;
+const reqIds=r=>[...new Set(r.groups.flatMap(groupIds))];
+function courseStatus(id){
+  const c=byId[id];
+  if(!active(c))return{t:"Not in plan",cls:""};
+  if(isExam(c))return{t:"✓ By exam",cls:"ok"};
+  if(done.has(id))return{t:"✓ Completed",cls:"ok"};
+  return{t:placeName(c.k),cls:""};
+}
+function courseBtns(ids,fixed){
+  return `<div class="courses${fixed?" fixed":""}">${ids.map(id=>{const c=byId[id],s=courseStatus(id);
+    return `<button type="button" class="course ${s.cls}" data-id="${id}" style="border-left-color:${FILL[c.cat]}"${active(c)?"":" disabled"}><b>${cur(c).code}</b><span>${s.t}</span></button>`}).join("")}</div>`;
+}
+function renderPremed(){
+  const f=document.activeElement,fk=f&&f.dataset?(f.dataset.key?`r:${f.dataset.key}:${f.value}`:f.dataset.id&&f.classList.contains("course")?`c:${f.dataset.id}`:f.id==="pmSwitch"?"sw":null):null;
+  const all=[...new Set(PM.flatMap(reqIds))];
+  const tot=all.reduce((a,id)=>a+byId[id].h,0);
+  const dn=all.filter(id=>active(byId[id])&&isDone(id)).reduce((a,id)=>a+byId[id].h,0);
+  const added=ACT().filter(c=>c.track==="premed").reduce((a,c)=>a+c.h,0)-12;
+  document.getElementById("pmTop").innerHTML=`
+    <div class="pct">${dn}<span style="font-size:20px;color:var(--muted)"> / ${tot} hrs</span></div>
+    <p class="msg">${cfg.track==="premed"
+      ?`<b>Pre-med track is on.</b> These courses replace the four Career Gateway Electives on your degree plan; as drawn, that adds ${added} hours. Ask M E advising whether any of them can count toward your degree.`
+      :`<b>Your degree plan uses Career Gateway Electives</b>, so these courses aren’t on it yet. CH 301 already counts from the M E degree.`}</p>
+    ${cfg.track==="premed"?"":`<button type="button" class="act primary" id="pmSwitch">Switch to the pre-med track</button>`}`;
+  document.getElementById("pmReqs").innerHTML=PM.map(r=>{
+    const hrs=reqIds(r).reduce((a,id)=>a+byId[id].h,0);
+    return `<section class="req">
+      <div><h2>${r.name}</h2><p class="hrs">${hrs} hrs with your choices</p></div>
+      <div>${r.groups.map(g=>`<div class="grp"><h3>${g.label}</h3>${
+        g.fixed?courseBtns(g.fixed,true)
+        :g.opts.map(o=>{const on=cfg[g.key]===o.v;return `<label class="opt"><input type="radio" name="pm-${g.key}" data-key="${g.key}" value="${o.v}"${on?" checked":""}>${o.title}</label>${on?courseBtns(o.ids,false)+(o.extra?`<p class="muted" style="margin-left:24px">${o.extra}</p>`:""):""}`}).join("")
+      }${g.majors?`<p class="muted">${g.majors}</p>`:""}</div>`).join("")}</div>
+      <ul class="notes">${r.notes.map(n=>`<li>${n}</li>`).join("")}</ul>
+    </section>`}).join("");
+  if(fk){let t=null;
+    if(fk.startsWith("r:")){const[,k,v]=fk.split(":");t=document.querySelector(`input[data-key="${k}"][value="${v}"]`)}
+    else if(fk.startsWith("c:"))t=document.querySelector(`#view-premed .course[data-id="${fk.slice(2)}"]`);
+    if(t&&!t.disabled)t.focus({preventScroll:true});}
+}
+const pmView=document.getElementById("view-premed");
+pmView.addEventListener("change",e=>{const i=e.target;if(i.dataset&&i.dataset.key){cfg[i.dataset.key]=i.value;savePrefs();applyConfig()}});
+pmView.addEventListener("click",e=>{
+  if(e.target.closest("#pmSwitch")){setTrack("premed");return}
+  const b=e.target.closest(".course");if(b&&!b.disabled)goPlan(b.dataset.id);
+});
+function goPlan(id){
+  if(location.hash!=="#plan")history.pushState(null,"","#plan");
+  showView("plan");
+  render(id);
+  const c=byId[id],board=document.getElementById("board");
+  board.scrollIntoView({block:"start"});
+  board.scrollLeft=Math.max(0,c.x*(svg.clientWidth/W)-board.clientWidth/2);
+  c.g.focus({preventScroll:true});
+}
+
+// ===== PAGES =====
+function showView(v){
+  document.getElementById("view-plan").hidden=v!=="plan";
+  pmView.hidden=v!=="premed";
+  document.getElementById("tab-plan").toggleAttribute("aria-current",false);
+  document.getElementById("tab-premed").toggleAttribute("aria-current",false);
+  document.getElementById("tab-"+v).setAttribute("aria-current","page");
+}
+const viewFromHash=()=>location.hash==="#premed"?"premed":"plan";
+window.addEventListener("hashchange",()=>showView(viewFromHash()));
+
 // ===== CONTROLS =====
 svg.addEventListener("click",()=>{if(performance.now()<suppressUntil)return;clear()});
 document.getElementById("clear").addEventListener("click",clear);
 document.getElementById("showCo").addEventListener("change",e=>edges.forEach(x=>{if(x.type==="co")x.e.classList.toggle("hide",!e.target.checked)}));
-document.getElementById("showElect").addEventListener("change",e=>{C.forEach(c=>{if(c.el)c.g.style.display=e.target.checked?"":"none"});refresh()});
+document.getElementById("showElect").addEventListener("change",()=>{updateNodeVisibility();refresh()});
 document.getElementById("showNext").addEventListener("change",refresh);
 document.getElementById("markMode").addEventListener("change",e=>{svg.classList.toggle("marking",e.target.checked);if(e.target.checked)clear()});
 document.getElementById("arrange").addEventListener("change",e=>svg.classList.toggle("arranging",e.target.checked));
-document.getElementById("snap").addEventListener("change",e=>{savePrefs();if(e.target.checked){for(let k=0;k<NCOL;k++)pack(k);finishAll()}});
+document.getElementById("snap").addEventListener("change",e=>{cfg.snap=e.target.checked;savePrefs();if(e.target.checked){packAll();finishAll()}});
 function twoTap(btn,label,armed,canRun,run){
   let t=null;
   btn.addEventListener("click",()=>{
@@ -608,13 +825,18 @@ function twoTap(btn,label,armed,canRun,run){
   });
 }
 twoTap(document.getElementById("resetDone"),"Clear completed","Tap again to clear all",()=>done.size>0,()=>{done.clear();save();refresh()});
-twoTap(document.getElementById("resetLayout"),"Reset arrangement","Tap again to reset",()=>C.some(c=>c.x!==c.x0||c.y!==c.y0),()=>{
-  C.forEach(c=>{setCol(c,c.k0);c.x=c.x0;c.y=c.y0});finishAll();
+twoTap(document.getElementById("resetLayout"),"Reset arrangement","Tap again to reset",()=>true,()=>{
+  computeDefaults();
+  C.forEach(c=>{if(active(c)){setCol(c,c.k0);c.x=c.x0;c.y=c.y0}else c.placed=false});
+  finishAll();
 });
-// Initial draw
+
+// ===== INITIAL DRAW =====
 svg.classList.toggle("arranging",arranging());
 panel.innerHTML=EMPTY;
-resize();drawHeaders();reorderNodes();updateEdges();refresh();
+showView(viewFromHash());
+applyConfig();
+updateEdges();
 </script>
 </body>
 </html>
