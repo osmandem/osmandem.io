@@ -79,6 +79,7 @@ h1 small{display:block;font-stretch:100%;font-weight:500;font-size:15px;color:va
 svg#web{display:block;width:100%;min-width:1320px;height:auto;user-select:none;-webkit-user-select:none}
 .sem-label{font-stretch:75%;font-weight:700;font-size:15px;fill:var(--ink)}
 .sem-sub{font-size:11px;fill:var(--muted)}
+.sem-sub.over{fill:var(--bad);font-weight:700}
 .year-rule{stroke:var(--line);stroke-width:1}
 .exam-zone{fill:var(--zone);stroke:var(--line);stroke-dasharray:5 4}
 .zone-hint{font-size:12px;fill:var(--muted)}
@@ -350,30 +351,66 @@ const isExam=c=>c.k===0;
 const placeName=k=>k===0?"credit by exam":`Year ${Math.floor((k-1)/2)+1} ${SEMS[k-1]}`;
 const byY=(a,b)=>a.y-b.y||a.x-b.x;
 
-// Default arrangement: courses in each semester column, in data order
+// Default arrangements. Career Gateway track: the catalog flowchart.
+// Pre-med track: every pre-med course done by the end of Year 3, at most 19 hours a semester.
+const MAXH=19;
+const PLAN_PM=[
+ ["M408C","CH301","CH104M","ME302","RHE306","UGS"],                                        // Y1 Fall   16–17
+ ["M408D","PHY303K","PHY105M","ES333T","CH302","CH204","CH104N","BIO311C","BIO315H"],      // Y1 Spring 18–19
+ ["M427J","PHY303L","PHY105N","EM306","CH320M","BIO311D","BIO325H","BIO206L"],             // Y2 Fall   17–19
+ ["ME316T","ME318M","EM319","ME335","CH320N","BIO325","BIOUD2"],                           // Y2 Spring 18
+ ["ME330","ME130L","ME334","ME134L","ME314D","CH220C","BCH369","BIOUD1"],                  // Y3 Fall   19
+ ["ME340","ME140L","ME338","ME339","ME139L","BIOUDL","GOV310","HIST1"],                    // Y3 Spring 17–19
+ ["ME344","ME144L","ME353","ME366J","HIST2","SOC","VAPA"],                                 // Y4 Fall   19
+ ["ME466E","M427L","MNS","GOV312","E316"]                                                  // Y4 Spring 17
+];
+const pmSem={};PLAN_PM.forEach((ids,s)=>ids.forEach((id,i)=>{pmSem[id]={s,i}}));
 let BASE_H=0;
 function computeDefaults(){
+  const pm=cfg.track==="premed";
+  C.forEach(c=>{c.k0=(pm&&pmSem[c.id]?pmSem[c.id].s:c.s)+1;c.x0=slotX(c.k0)});
+  const order=pm?[...C].sort((a,b)=>(pmSem[a.id]?pmSem[a.id].i:99)-(pmSem[b.id]?pmSem[b.id].i:99)):C;
   const rows=Array(NCOL).fill(0);
-  C.forEach(c=>{if(active(c))c.y0=TOP+rows[c.k0]++*ROWH});
+  order.forEach(c=>{if(active(c))c.y0=TOP+rows[c.k0]++*ROWH});
   BASE_H=TOP+Math.max(...rows)*ROWH+16;
 }
-C.forEach(c=>{c.k0=c.s+1;c.x0=slotX(c.k0);setCol(c,c.k0);c.x=c.x0;c.y=TOP;c.placed=false});
+C.forEach(c=>{c.pos={};c.k0=c.s+1;c.x0=slotX(c.k0);setCol(c,c.k0);c.x=c.x0;c.y=TOP;c.px=c.x;c.py=c.y;c.vx=0;c.vy=0});
 computeDefaults();
 let H=BASE_H;
 
-// Saved arrangement: every placed course's position (older saves are migrated)
-const LAYOUT_KEY="ut-me-layout-v3",V2="ut-me-layout-v2",V1="ut-me-layout-v1";
+// Saved arrangements: one per track, so each track keeps its own layout.
+// Older single-layout saves become the Career Gateway layout; their exam credits carry to both.
+const LAYOUT_KEY="ut-me-layout-v4",OLD_KEYS=["ut-me-layout-v3","ut-me-layout-v2","ut-me-layout-v1"];
+const validP=p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y);
 try{
-  let raw=localStorage.getItem(LAYOUT_KEY),shift=0;
-  if(!raw){raw=localStorage.getItem(V2);if(!raw){raw=localStorage.getItem(V1);shift=COLW}}
-  if(raw){const L=JSON.parse(raw);for(const id in L){const c=byId[id],p=L[id];
-    if(c&&p&&Number.isFinite(p.x)&&Number.isFinite(p.y)){c.x=clampX(p.x+shift);c.y=Math.max(MINY,p.y);setCol(c,colOf(c.x));c.placed=true}}}
+  const raw=localStorage.getItem(LAYOUT_KEY);
+  if(raw){const L=JSON.parse(raw);["cge","premed"].forEach(t=>{const T=L[t]||{};
+    for(const id in T)if(byId[id]&&validP(T[id]))byId[id].pos[t]={x:clampX(T[id].x),y:Math.max(MINY,T[id].y)}})}
+  else for(let i=0;i<OLD_KEYS.length;i++){
+    const r=localStorage.getItem(OLD_KEYS[i]);if(!r)continue;
+    const shift=i===2?COLW:0,L=JSON.parse(r);
+    for(const id in L){const c=byId[id],p=L[id];if(!c||!validP(p))continue;
+      const q={x:clampX(p.x+shift),y:Math.max(MINY,p.y)};c.pos.cge=q;if(colOf(q.x)===0)c.pos.premed={x:slotX(0),y:q.y}}
+    break;
+  }
 }catch(e){}
-C.forEach(c=>{if(active(c)&&!c.placed){setCol(c,c.k0);c.x=c.x0;c.y=c.y0;c.placed=true}});
 function saveLayout(){
-  try{const L={};C.forEach(c=>{if(c.placed)L[c.id]={x:c.x,y:c.y}});
-    localStorage.setItem(LAYOUT_KEY,JSON.stringify(L));localStorage.removeItem(V2);localStorage.removeItem(V1)}catch(e){}
+  ACT().forEach(c=>{c.pos[cfg.track]={x:c.x,y:c.y}});
+  try{const L={cge:{},premed:{}};C.forEach(c=>{for(const t in L)if(c.pos[t])L[t][c.id]=c.pos[t]});
+    localStorage.setItem(LAYOUT_KEY,JSON.stringify(L));OLD_KEYS.forEach(k=>localStorage.removeItem(k))}catch(e){}
 }
+// Put the current track's courses where that track's layout has them (or at their defaults)
+function loadTrack(){
+  const t=cfg.track,A=ACT(),fresh=!A.some(c=>c.pos[t]);
+  A.forEach(c=>{if(c.pos[t]){c.x=c.pos[t].x;c.y=c.pos[t].y;setCol(c,colOf(c.x))}});
+  A.forEach(c=>{if(c.pos[t])return;
+    setCol(c,c.k0);c.x=c.x0;
+    if(fresh)c.y=c.y0;
+    else{const ys=A.filter(n=>n!==c&&n.pos[t]&&n.k===c.k0).map(n=>n.y);c.y=ys.length?Math.max(...ys)+ROWH:TOP}
+    c.pos[t]={x:c.x,y:c.y};
+  });
+}
+const bottomOf=(k,skip)=>{const ys=ACT().filter(n=>n!==skip&&n.k===k).map(n=>n.y);return ys.length?Math.max(...ys)+ROWH:TOP};
 // Slots: each column is a stack of evenly spaced slots
 function pack(k,skip){C.filter(n=>active(n)&&n.k===k&&n!==skip).sort(byY).forEach((n,i)=>{n.x=slotX(k);n.y=TOP+i*ROWH})}
 function packAll(){for(let k=0;k<NCOL;k++)pack(k)}
@@ -385,8 +422,6 @@ function placeInColumn(c,k,idx){
   list.forEach((n,i)=>{n.x=slotX(k);n.y=TOP+i*ROWH});
   if(src!==k)pack(src,c);
 }
-if(snapping())packAll();
-C.forEach(c=>{c.px=c.x;c.py=c.y;c.vx=0;c.vy=0});
 
 const defs=el("defs",{},svg);
 ["arrow","arrowA","arrowD"].forEach(id=>{const m=el("marker",{id,viewBox:"0 0 8 8",refX:"7.5",refY:"4",markerWidth:"7",markerHeight:"7",orient:"auto"},defs);el("path",{d:"M0,0 L8,4 L0,8 z"},m)});
@@ -417,7 +452,7 @@ function drawHeaders(){
       if(k>1)el("line",{x1:colX(k),x2:colX(k),y1:14,y2:H-8,class:"year-rule"},gHead);
     }
     const hrs=A.filter(c=>c.k===k).reduce((a,c)=>a+c.h,0);
-    const s=el("text",{x:slotX(k),y:50,class:"sem-sub"},gHead);s.textContent=`${SEMS[k-1]}, ${hrs} hrs`;
+    const s=el("text",{x:slotX(k),y:50,class:"sem-sub"+(hrs>MAXH?" over":"")},gHead);s.textContent=`${SEMS[k-1]}, ${hrs} hrs${hrs>MAXH?` (over ${MAXH})`:""}`;
   }
 }
 
@@ -570,17 +605,21 @@ function reorderNodes(){
 }
 
 // ===== TRACK AND OPTION CHANGES =====
-function applyConfig(){
+function applyConfig(opts={}){
   for(const k in depthMemo)delete depthMemo[k];
+  const shown=new Set(C.filter(c=>c.g.style.display!=="none").map(c=>c.id));
   computeDefaults();
-  // Newly shown courses start at the bottom of their default semester, then slot in
-  C.forEach(c=>{
-    if(!active(c)||c.placed)return;
-    const ys=C.filter(n=>active(n)&&n.placed&&n.k===c.k0).map(n=>n.y);
-    setCol(c,c.k0);c.x=c.x0;c.y=ys.length?Math.max(...ys)+ROWH:TOP;
-    c.px=c.x;c.py=c.y;c.vx=c.vy=0;c.placed=true;setPos(c);
+  loadTrack();
+  // Exam credit follows you between tracks
+  if(opts.sync)ACT().forEach(c=>{
+    if(!opts.sync.wasActive.has(c.id))return;
+    const ex=opts.sync.examIds.has(c.id);
+    if(ex&&c.k!==0){const y=bottomOf(0,c);setCol(c,0);c.x=slotX(0);c.y=y}
+    else if(!ex&&c.k===0){const y=bottomOf(c.k0,c);setCol(c,c.k0);c.x=c.x0;c.y=y}
   });
   if(snapping())packAll();
+  // Courses that just appeared start in place; ones already on screen glide to their new spots
+  C.forEach(c=>{if(opts.init||(active(c)&&!shown.has(c.id))){c.px=c.x;c.py=c.y;c.vx=c.vy=0;setPos(c)}});
   updateLabels();updateNodeVisibility();updateEdgeVisibility();
   document.querySelectorAll('input[name="track"]').forEach(i=>{i.checked=i.value===cfg.track});
   document.getElementById("lg-cge").hidden=cfg.track!=="cge";
@@ -588,7 +627,11 @@ function applyConfig(){
   if(current&&!active(byId[current]))clear();
   finishAll();
 }
-function setTrack(t){if(cfg.track===t)return;cfg.track=t;savePrefs();applyConfig()}
+function setTrack(t){
+  if(cfg.track===t)return;
+  const A=ACT(),sync={wasActive:new Set(A.map(c=>c.id)),examIds:new Set(A.filter(isExam).map(c=>c.id))};
+  saveLayout();cfg.track=t;savePrefs();applyConfig({sync});
+}
 document.querySelectorAll('input[name="track"]').forEach(i=>i.addEventListener("change",()=>{if(i.checked)setTrack(i.value)}));
 
 // ===== RELATIONSHIP HELPERS =====
@@ -624,8 +667,12 @@ function refresh(){
   document.getElementById("barFill").style.width=(total?hrs/total*100:0)+"%";
   document.getElementById("bar").setAttribute("aria-valuenow",pct);
   const nAvail=A.filter(c=>visible(c)&&isAvail(c.id)).length;
+  const over=[1,2,3,4,5,6,7,8].filter(k=>A.filter(c=>c.k===k).reduce((a,c)=>a+c.h,0)>MAXH).length;
+  const lateP=A.filter(c=>c.track==="premed"&&c.k>6);
   document.getElementById("pstats").innerHTML=`<b>${hrs}</b> of ${total} credit hours and <b>${doneC.length}</b> of ${A.length} courses completed${nEx?`, including ${nEx} by exam`:""}. ${nAvail} course${nAvail===1?" is":"s are"} open to take next.`+
-    (nBad?` <span class="warn">${nBad} prerequisite${nBad===1?" is":"s are"} placed in the same or a later semester than the course that needs ${nBad===1?"it":"them"}.</span>`:"");
+    (nBad?` <span class="warn">${nBad} prerequisite${nBad===1?" is":"s are"} placed in the same or a later semester than the course that needs ${nBad===1?"it":"them"}.</span>`:"")+
+    (over?` <span class="warn">${over} semester${over===1?" is":"s are"} over ${MAXH} hours.</span>`:"")+
+    (lateP.length?` <span class="warn">${lateP.map(c=>cur(c).code).join(", ")} ${lateP.length===1?"falls":"fall"} after Year 3.</span>`:"");
   if(current)render(current);
   renderPremed();
 }
@@ -762,7 +809,7 @@ function renderPremed(){
   document.getElementById("pmTop").innerHTML=`
     <div class="pct">${dn}<span style="font-size:20px;color:var(--muted)"> / ${tot} hrs</span></div>
     <p class="msg">${cfg.track==="premed"
-      ?`<b>Pre-med track is on.</b> These courses replace the four Career Gateway Electives on your degree plan; as drawn, that adds ${added} hours. Ask M E advising whether any of them can count toward your degree.`
+      ?`<b>Pre-med track is on.</b> These courses replace the four Career Gateway Electives on your degree plan; as drawn, that adds ${added} hours. ${(()=>{const late=ACT().filter(c=>c.track==="premed"&&c.k>6);return late.length?`<span class="warn">${late.map(c=>cur(c).code).join(", ")} ${late.length===1?"is":"are"} placed after Year 3.</span>`:"Every pre-med course finishes by the end of Year 3."})()} Ask M E advising whether any of them can count toward your degree.`
       :`<b>Your degree plan uses Career Gateway Electives</b>, so these courses aren’t on it yet. CH 301 already counts from the M E degree.`}</p>
     ${cfg.track==="premed"?"":`<button type="button" class="act primary" id="pmSwitch">Switch to the pre-med track</button>`}`;
   document.getElementById("pmReqs").innerHTML=PM.map(r=>{
@@ -827,7 +874,9 @@ function twoTap(btn,label,armed,canRun,run){
 twoTap(document.getElementById("resetDone"),"Clear completed","Tap again to clear all",()=>done.size>0,()=>{done.clear();save();refresh()});
 twoTap(document.getElementById("resetLayout"),"Reset arrangement","Tap again to reset",()=>true,()=>{
   computeDefaults();
-  C.forEach(c=>{if(active(c)){setCol(c,c.k0);c.x=c.x0;c.y=c.y0}else c.placed=false});
+  C.forEach(c=>{if(!active(c))delete c.pos[cfg.track]});
+  ACT().forEach(c=>{if(isExam(c))return;setCol(c,c.k0);c.x=c.x0;c.y=c.y0});
+  if(snapping())packAll();
   finishAll();
 });
 
@@ -835,7 +884,7 @@ twoTap(document.getElementById("resetLayout"),"Reset arrangement","Tap again to 
 svg.classList.toggle("arranging",arranging());
 panel.innerHTML=EMPTY;
 showView(viewFromHash());
-applyConfig();
+applyConfig({init:true});
 updateEdges();
 </script>
 </body>
