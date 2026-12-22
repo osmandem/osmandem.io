@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>UT Mechanical Engineering prerequisite web, 2026–2028</title>
-<meta name="claude:search" content="An interactive prerequisite map and degree planner for UT Austin Mechanical Engineering, 2026–2028 catalog, on grid paper. Trace prerequisites, mark finished courses, drag boxes into semester slots, collect credit-by-exam courses, plan summer courses in a bar along the bottom, and switch the electives between Career Gateway Electives and a pre-med track. A second page lists the pre-med requirements in biology, general chemistry, organic chemistry, and biochemistry with options and progress.">
+<meta name="claude:search" content="An interactive prerequisite map and degree planner for UT Austin Mechanical Engineering, 2026–2028 catalog, on grid paper. Trace prerequisites, mark finished courses, drag boxes into semester slots, collect credit-by-exam courses, plan summer courses in a bar along the bottom, and switch the electives between Career Gateway Electives and a pre-med track. On phones it switches to a semester-by-semester list, and courses can be marked in progress. A second page lists the pre-med requirements in biology, general chemistry, organic chemistry, and biochemistry with options and progress.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..100,400..800&display=swap" rel="stylesheet">
@@ -43,9 +43,9 @@
 *,*::before,*::after{box-sizing:inherit}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:16px;line-height:1.45}
-main{max-width:1500px;margin:0 auto;padding:28px 20px 48px}
+main{max-width:1500px;margin:0 auto;padding:20px 20px 40px}
 header{display:flex;flex-wrap:wrap;gap:16px 40px;align-items:flex-end;justify-content:space-between;margin-bottom:14px}
-h1{font-stretch:75%;font-weight:800;font-size:clamp(28px,4vw,44px);line-height:1;margin:0;letter-spacing:-0.01em}
+h1{font-stretch:75%;font-weight:800;font-size:clamp(26px,3vw,36px);line-height:1;margin:0;letter-spacing:-0.01em}
 h1 small{display:block;font-stretch:100%;font-weight:500;font-size:15px;color:var(--muted);margin-top:8px;letter-spacing:0}
 .intro{max-width:60ch;color:var(--muted);margin:0 0 14px;font-size:15px}
 [hidden]{display:none!important}
@@ -56,12 +56,12 @@ h1 small{display:block;font-stretch:100%;font-weight:500;font-size:15px;color:va
 .tabs a:focus-visible{outline:2px solid var(--orange);outline-offset:3px}
 /* Track switch */
 .trackrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;font-size:14px}
-.track{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
-.track label{position:relative;padding:5px 12px;cursor:pointer;background:var(--paper);color:var(--ink)}
-.track label+label{border-left:1px solid var(--line)}
-.track input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
-.track label:has(input:checked){background:var(--ink);color:var(--paper);font-weight:600}
-.track label:has(input:focus-visible){outline:2px solid var(--orange);outline-offset:-3px}
+.track,.seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.track label,.seg label{position:relative;padding:5px 12px;cursor:pointer;background:var(--paper);color:var(--ink)}
+.track label+label,.seg label+label{border-left:1px solid var(--line)}
+.track input,.seg input{position:absolute;opacity:0;width:1px;height:1px;margin:0}
+.track label:has(input:checked),.seg label:has(input:checked){background:var(--ink);color:var(--paper);font-weight:600}
+.track label:has(input:focus-visible),.seg label:has(input:focus-visible){outline:2px solid var(--orange);outline-offset:-3px}
 /* ===== CONTROLS AND LEGEND ===== */
 .controls{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:0 0 10px;font-size:14px}
 .controls>label{display:flex;gap:6px;align-items:center;cursor:pointer}
@@ -123,12 +123,23 @@ svg.focusing .edge.on-desc{opacity:.95;stroke:var(--desc);stroke-width:2}
 svg.focusing .edge.on-co{opacity:1;stroke:var(--co);stroke-width:2}
 #arrow path{fill:var(--edge)} #arrowA path{fill:var(--anc)} #arrowD path{fill:var(--desc)}
 /* ===== DETAILS PANEL ===== */
-.panel{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1fr);gap:20px 32px;margin-top:18px;padding:20px 22px;background:var(--paper);border:1px solid var(--line);border-radius:10px;min-height:150px}
-.panel h2{font-stretch:75%;font-weight:800;font-size:30px;line-height:1;margin:0}
+.panel{position:sticky;bottom:0;z-index:20;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr);gap:10px 28px;margin-top:10px;padding:12px 44px calc(12px + env(safe-area-inset-bottom,0px)) 16px;max-height:40vh;overflow:auto;background:var(--paper);border:1px solid var(--line);border-radius:10px;box-shadow:0 -4px 14px rgba(0,0,0,.06)}
+.panel-close{position:absolute;top:8px;right:8px;font:inherit;font-size:20px;line-height:1;width:30px;height:30px;border:0;border-radius:6px;background:none;color:var(--muted);cursor:pointer}
+.panel-close:hover{background:var(--bg);color:var(--ink)}
+.panel-close:focus-visible{outline:2px solid var(--orange)}
+.panel .ph{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.panel .ph span{color:var(--muted);font-size:14px}
+.panel .stat{color:var(--ink);font-weight:600;font-size:14px;margin:6px 0 0}
+.panel .row-actions{margin-top:8px}
+.panel .linkbtn{font:inherit;font-size:13px;background:none;border:0;padding:4px 2px;color:var(--muted);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.panel .linkbtn:hover{color:var(--ink)}
+.panel .linkbtn:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+@media (max-width:1000px){.panel{grid-template-columns:1fr 1fr}.panel>div:first-of-type{grid-column:1/-1}}
+.panel h2{font-stretch:75%;font-weight:800;font-size:24px;line-height:1;margin:0}
 .panel .full{font-weight:500;margin:6px 0 10px}
 .panel .meta{color:var(--muted);font-size:14px;margin:0}
-.panel h3{font-size:14px;font-weight:700;margin:0 0 6px;display:flex;align-items:center;gap:8px}
-.panel ul{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.panel h3{font-size:13px;font-weight:700;margin:0 0 6px;display:flex;align-items:center;gap:8px}
+.panel ul{list-style:none;margin:0 0 10px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
 .chip{font:inherit;font-size:13px;font-stretch:85%;font-weight:600;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:5px;padding:3px 8px;cursor:pointer}
 .chip:hover{border-color:var(--ink)}
 .chip:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
@@ -138,20 +149,24 @@ svg.focusing .edge.on-co{opacity:1;stroke:var(--co);stroke-width:2}
 .note{font-size:13px;color:var(--muted);margin:14px 0 0;max-width:90ch}
 .panel .meta.warn,.warn{color:var(--bad);font-weight:600}
 /* ===== PROGRESS ===== */
-.progress{display:flex;flex-wrap:wrap;align-items:center;gap:10px 22px;margin:0 0 14px;padding:14px 18px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
-.pct{font-stretch:75%;font-weight:800;font-size:42px;line-height:1;min-width:3.4ch}
-.bar{flex:1 1 240px;height:12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.progress{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;margin:0 0 10px;padding:10px 16px;background:var(--paper);border:1px solid var(--line);border-radius:10px}
+.pct{font-stretch:75%;font-weight:800;font-size:30px;line-height:1;min-width:3.4ch}
+.bar{flex:1 1 200px;height:10px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.bar{display:flex}
 .bar i{display:block;height:100%;width:0;background:var(--orange);transition:width .3s}
+.bar i#barProg{opacity:.35}
 .pstats{font-size:14px;color:var(--muted);flex:1 1 260px}
 .pstats b{color:var(--ink)}
 .progress button,.act{font:inherit;font-size:14px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
 .act.primary{background:var(--ink);color:var(--paper);border-color:var(--ink);font-weight:600}
 .actions{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 8px}
 .progress button:focus-visible,.act:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
-.node .check{display:none}
+.node .check,.node .progicon{display:none}
+.node.prog .progicon{display:inline}
 .node.done .check{display:inline}
 svg:not(.focusing) .node.done:not(.exam) rect.box{opacity:.5}
-svg:not(.focusing) .node.avail rect.ring{stroke:var(--orange);opacity:1;stroke-dasharray:5 3;stroke-width:2}
+.node .nextdot{display:none}
+svg:not(.focusing) .node.avail .nextdot{display:inline}
 svg.marking .node{cursor:copy}
 /* ===== PRE-MED PAGE ===== */
 .req{display:grid;grid-template-columns:minmax(140px,210px) minmax(0,1.3fr) minmax(0,1fr);gap:14px 36px;padding:22px 0;border-top:1px solid var(--line)}
@@ -177,8 +192,77 @@ svg.marking .node{cursor:copy}
 .notes li{margin:0 0 7px}
 .pm-top .msg{flex:1 1 320px;font-size:14px;color:var(--muted);margin:0}
 .pm-top .msg b{color:var(--ink)}
+/* ===== QUIET LINES: only the hovered or selected course's links, plus problems ===== */
+svg:not(.all-lines) .edge{opacity:0}
+svg:not(.all-lines) .edge.hov{opacity:.85}
+svg:not(.all-lines) .edge.conflict{opacity:.95}
+svg.focusing:not(.all-lines) .edge.conflict:not(.on-anc):not(.on-desc){opacity:.35}
+/* ===== TOOLBAR, MENUS, ISSUES ===== */
+.toolbar{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 10px;font-size:14px}
+.toolbar .hint{color:var(--muted);font-size:13px;margin-left:auto}
+.btn,.menu>summary{font:inherit;font-size:14px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:5px 12px;cursor:pointer}
+.btn:focus-visible,.menu>summary:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
+.menu{position:relative}
+.menu>summary{list-style:none;display:inline-flex;align-items:center;gap:6px;user-select:none}
+.menu>summary::-webkit-details-marker{display:none}
+.menu>summary::after{content:"";width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translateY(-2px)}
+.menu[open]>summary{border-color:var(--ink)}
+.pop{position:absolute;top:calc(100% + 6px);left:0;z-index:30;min-width:250px;display:flex;flex-direction:column;gap:9px;padding:12px 14px;background:var(--paper);border:1px solid var(--line);border-radius:8px;box-shadow:0 10px 28px rgba(0,0,0,.16)}
+.pop label{display:flex;gap:8px;align-items:center;cursor:pointer;white-space:nowrap}
+.pop.legend{margin:0;font-size:13px;color:var(--ink);gap:7px}
+.pop h4{margin:4px 0 0;font-size:12px;color:var(--muted);font-weight:700}
+.pop h4:first-child{margin-top:0}
+.issues{position:relative}
+.issues>summary{border-color:var(--bad);color:var(--bad);font-weight:600}
+.issues .pop{left:auto;right:0;min-width:300px;max-width:min(420px,calc(100vw - 40px));gap:2px;padding:8px}
+.issues .pop button{font:inherit;font-size:14px;text-align:left;background:none;border:0;border-radius:5px;padding:6px 8px;color:var(--ink);cursor:pointer;white-space:normal}
+.issues .pop button:hover{background:var(--bg)}
+.issues .pop button:disabled{cursor:default;background:none}
+.about{margin-top:16px;font-size:13px;color:var(--muted)}
+.about summary{cursor:pointer;font-weight:600}
+.about p{max-width:90ch}
+/* ===== LIST VIEW (phones) ===== */
+.ctl-group{display:inline-flex;align-items:center;gap:8px}
+body[data-view="list"] .board-only{display:none!important}
+body[data-view="board"] #list{display:none}
+#list{display:flex;flex-direction:column;gap:12px}
+.term{background:var(--paper);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.term h3{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:0;padding:10px 14px;font-stretch:75%;font-weight:800;font-size:20px;border-bottom:1px solid var(--line)}
+.term h3 span{font-stretch:100%;font-size:13px;font-weight:500;color:var(--muted);white-space:nowrap}
+.term h3 span.over{color:var(--bad);font-weight:700}
+.term ul{list-style:none;margin:0;padding:0}
+.term-empty{margin:0;padding:12px 14px;font-size:14px;color:var(--muted)}
+.row+.row{border-top:1px solid var(--grid)}
+.row-main{font:inherit;color:inherit;background:none;border:0;display:grid;grid-template-columns:6px auto minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-height:48px;padding:10px 14px;cursor:pointer;text-align:left}
+.row-main:focus-visible{outline:2px solid var(--orange);outline-offset:-3px}
+.row-main .stripe{width:6px;align-self:stretch;border-radius:3px}
+.row-main .stripe.cge{background:var(--elective-fill);outline:1px dashed var(--muted)}
+.row-main b{font-stretch:80%;font-size:16px;font-weight:750;white-space:nowrap}
+.row-main .nm{color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pills{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.pill{font-size:12px;font-weight:600;border-radius:999px;padding:2px 8px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.pill.done{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.pill.prog{border-color:var(--orange);color:var(--orange)}
+.pill.next{border-style:dashed;border-color:var(--orange);color:var(--orange)}
+.pill.bad{border-color:var(--bad);color:var(--bad)}
+.row.is-done .row-main b,.row.is-done .row-main .nm{opacity:.6}
+.row-detail{padding:0 14px 14px 30px;font-size:14px}
+.row-detail p{margin:4px 0;color:var(--muted)}
+.row-detail .stat{color:var(--ink);font-weight:600}
+.dl{display:grid;grid-template-columns:96px minmax(0,1fr);gap:6px;margin:8px 0;align-items:baseline}
+.dl>span{font-size:13px;font-weight:700}
+.dl>div{display:flex;flex-wrap:wrap;gap:6px}
+.row-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:10px}
+.seg-btns{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg-btns button{font:inherit;font-size:14px;padding:7px 12px;border:0;background:var(--paper);color:var(--ink);cursor:pointer}
+.seg-btns button+button{border-left:1px solid var(--line)}
+.seg-btns button[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:600}
+.seg-btns button:focus-visible{outline:2px solid var(--orange);outline-offset:-3px}
+.move{display:inline-flex;gap:6px;align-items:center;font-size:14px}
+.move select{font:inherit;font-size:14px;padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--paper);color:var(--ink);max-width:100%}
+.list-note{font-size:13px;color:var(--muted);margin:0 0 10px}
 @media (prefers-reduced-motion:reduce){.bar i,.edge,.node rect.box{transition:none}}
-@media (max-width:820px){.panel,.req{grid-template-columns:1fr}}
+@media (max-width:820px){.req{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -200,39 +284,65 @@ svg.marking .node{cursor:copy}
 
   <!-- ===== PAGE 1: DEGREE PLAN ===== -->
   <section id="view-plan">
-    <p class="intro">Select a course to trace everything you need before it (orange) and everything it opens up later (teal). Drag boxes into place to build your own plan; a dashed red line flags a prerequisite placed too late. Drop courses you tested out of in Credit by exam, and summer courses in the bar along the bottom. Switch the electives track to swap the Career Gateway Electives for pre-med courses.</p>
     <section class="progress" aria-label="Degree progress">
       <div class="pct" id="pct">0%</div>
-      <div class="bar" id="bar" role="progressbar" aria-label="Degree completion by credit hours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barFill"></i></div>
+      <div class="bar" id="bar" role="progressbar" aria-label="Degree completion by credit hours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barFill"></i><i id="barProg"></i></div>
       <div class="pstats" id="pstats" aria-live="polite"></div>
-      <button type="button" id="resetDone">Clear completed</button>
+      <details class="menu issues" id="issues" hidden><summary id="issuesSum">Issues</summary><div class="pop" id="issuesList"></div></details>
+      <button type="button" class="btn" id="resetDone">Clear progress</button>
     </section>
-    <div class="controls">
-      <label><input type="checkbox" id="arrange" checked> Drag to rearrange</label>
-      <label><input type="checkbox" id="snap" checked> Click into semester slots</label>
-      <label><input type="checkbox" id="markMode"> Tap courses to mark completed</label>
-      <label><input type="checkbox" id="showNext" checked> Outline what I can take next</label>
-      <label><input type="checkbox" id="showCo" checked> Show co-requisites</label>
-      <label><input type="checkbox" id="showElect" checked> Show electives and core</label>
-      <button type="button" id="clear">Clear selection</button>
-      <button type="button" id="resetLayout">Reset arrangement</button>
+    <div class="toolbar">
+      <span class="ctl-group">View
+        <span class="seg" role="radiogroup" aria-label="View">
+          <label><input type="radio" name="view" value="board">Board</label>
+          <label><input type="radio" name="view" value="list">List</label>
+        </span></span>
+      <span class="ctl-group">Tapping a course
+        <span class="seg" role="radiogroup" aria-label="What tapping a course does">
+          <label><input type="radio" name="mark" value="off" checked>Shows details</label>
+          <label><input type="radio" name="mark" value="prog">Marks in progress</label>
+          <label><input type="radio" name="mark" value="done">Marks completed</label>
+        </span></span>
+      <details class="menu"><summary>Settings</summary>
+        <div class="pop">
+          <label class="board-only"><input type="checkbox" id="allLines"> Show all prerequisite lines</label>
+          <label class="board-only"><input type="checkbox" id="showCo" checked> Show co-requisite lines</label>
+          <label><input type="checkbox" id="showNext" checked> Mark courses I can take next</label>
+          <label><input type="checkbox" id="showElect" checked> Show electives and core</label>
+          <label class="board-only"><input type="checkbox" id="arrange" checked> Drag to rearrange</label>
+          <label class="board-only"><input type="checkbox" id="snap" checked> Click into semester slots</label>
+        </div></details>
+      <details class="menu board-only"><summary>Key</summary>
+        <div class="pop legend" aria-label="Legend">
+          <h4>Courses</h4>
+          <span><i class="sw" style="background:var(--c-sci)"></i>Math &amp; science</span>
+          <span><i class="sw" style="background:var(--c-me)"></i>Mechanical Engineering</span>
+          <span><i class="sw" style="background:var(--c-em)"></i>Engineering Mechanics</span>
+          <span><i class="sw" style="background:var(--c-es)"></i>Writing flag</span>
+          <span><i class="sw" style="background:var(--c-core)"></i>Core curriculum</span>
+          <span><i class="sw" style="background:var(--c-mns)"></i>Math / science elective</span>
+          <span id="lg-cge"><i class="sw el"></i>Career Gateway Elective</span>
+          <span id="lg-pm"><i class="sw" style="background:var(--c-pm)"></i>Pre-med</span>
+          <h4>Lines (shown for the course you hover or select)</h4>
+          <span><i class="ln"></i>Prerequisite</span>
+          <span><i class="ln dash"></i>Co-requisite</span>
+          <span><i class="ln bad"></i>Prerequisite out of order</span>
+          <h4>Status</h4>
+          <span><svg width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="7.5" fill="var(--ink)"/><path d="M-3.3,0 L-0.9,2.4 L3.5,-2.6" fill="none" stroke="var(--paper)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>Completed</span>
+          <span><svg width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="7" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><path d="M0,-5 A5,5 0 0,1 0,5 Z" fill="var(--ink)"/></svg>In progress</span>
+          <span><svg width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="5" fill="var(--orange)" stroke="var(--paper)" stroke-width="2"/></svg>Can take next</span>
+        </div></details>
+      <button type="button" class="btn" id="resetLayout">Reset arrangement</button>
+      <span class="hint board-only">Hover or tap a course to trace it; drag to move it.</span>
     </div>
-    <div class="legend" aria-label="Legend">
-      <span><i class="sw" style="background:var(--c-sci)"></i>Math &amp; science</span>
-      <span><i class="sw" style="background:var(--c-me)"></i>Mechanical Engineering</span>
-      <span><i class="sw" style="background:var(--c-em)"></i>Engineering Mechanics</span>
-      <span><i class="sw" style="background:var(--c-es)"></i>Writing flag</span>
-      <span><i class="sw" style="background:var(--c-core)"></i>Core curriculum</span>
-      <span><i class="sw" style="background:var(--c-mns)"></i>Math / science elective</span>
-      <span id="lg-cge"><i class="sw el"></i>Career Gateway Elective</span>
-      <span id="lg-pm"><i class="sw" style="background:var(--c-pm)"></i>Pre-med</span>
-      <span><i class="ln"></i>Prerequisite</span>
-      <span><i class="ln dash"></i>Co-requisite</span>
-      <span><i class="ln bad"></i>Prerequisite out of order</span>
-    </div>
-    <div class="board" id="board"><svg id="web" role="img" aria-label="Network of courses arranged by semester with prerequisite and co-requisite links"></svg></div>
-    <section class="panel" id="panel" aria-live="polite"></section>
-    <p class="note">Read from the official flowchart: where it lists “M 408D/L” or “M 408D/M”, either course satisfies the requirement, and the line is drawn from M 408D. The chart lists “PHY 103N” for M E 340, which is drawn here as PHY 105N. Career Gateway Electives have prerequisites that vary by track. Prerequisite lines between pre-med courses are approximate, so check the UT course schedule. Credit by exam depends on your exact test and score. Your arrangement, choices, and completed courses are saved in this browser only. Confirm requirements with the M E Academic Advising Office (ETC 2.146).</p>
+    <div class="board board-only" id="board"><svg id="web" role="img" aria-label="Network of courses arranged by semester with prerequisite and co-requisite links"></svg></div>
+    <section class="panel board-only" id="panel" aria-live="polite" aria-label="Course details" hidden></section>
+    <div id="list"><p class="list-note">Tap a course to see its details, change its status, or move it to another term.</p><div id="listTerms"></div></div>
+    <details class="about"><summary>About this plan</summary>
+      <p>Read from the official flowchart: where it lists “M 408D/L” or “M 408D/M”, either course satisfies the requirement, and the line is drawn from M 408D. The chart lists “PHY 103N” for M E 340, which is drawn here as PHY 105N. Career Gateway Electives have prerequisites that vary by track. Prerequisite lines between pre-med courses are approximate, so check the UT course schedule. Credit by exam depends on your exact test and score.</p>
+      <p>Drag courses into the Credit by exam column for credit you’ve earned by test, and into the Summer bar for summer courses. Each electives track keeps its own arrangement. Your arrangement, choices, and course progress are saved in this browser only.</p>
+      <p>Confirm requirements with the M E Academic Advising Office (ETC 2.146).</p>
+    </details>
   </section>
 
   <!-- ===== PAGE 2: PRE-MED REQUIREMENTS ===== -->
@@ -319,7 +429,7 @@ C.forEach(c=>{c.preP=c.pre.map(parse);c.coP=c.co.map(parse);c.unlocksAll=[]});
 C.forEach(c=>c.preP.forEach(p=>byId[p.id].unlocksAll.push(c.id)));
 
 // ===== SETTINGS (saved in this browser) =====
-const cfg={snap:true,track:"cge",bioLec:"std",bioLab:"206L",chemLec:"std",chemLab:"204"};
+const cfg={snap:true,track:"cge",bioLec:"std",bioLab:"206L",chemLec:"std",chemLab:"204",view:"auto",allLines:false};
 const PREF_KEY="ut-me-prefs-v1";
 try{const p=JSON.parse(localStorage.getItem(PREF_KEY)||"{}");for(const k in cfg)if(typeof p[k]===typeof cfg[k])cfg[k]=p[k]}catch(e){}
 function savePrefs(){try{localStorage.setItem(PREF_KEY,JSON.stringify(cfg))}catch(e){}}
@@ -533,9 +643,13 @@ C.forEach(c=>{
   const ck=el("g",{class:"check",transform:`translate(${NW-11},11)`},g);
   el("circle",{r:8,fill:"var(--ink)"},ck);
   el("path",{d:"M-3.5,0 L-1,2.6 L3.8,-2.8",fill:"none",stroke:"var(--paper)","stroke-width":2,"stroke-linecap":"round","stroke-linejoin":"round"},ck);
+  el("circle",{class:"nextdot",cx:NW-11,cy:11,r:5,fill:"var(--orange)",stroke:"var(--paper)","stroke-width":2},g);
+  const pi=el("g",{class:"progicon",transform:`translate(${NW-11},11)`},g);
+  el("circle",{r:8,fill:"var(--paper)",stroke:"var(--ink)","stroke-width":1.5},pi);
+  el("path",{d:"M0,-5.5 A5.5,5.5 0 0,1 0,5.5 Z",fill:"var(--ink)"},pi);
   c.tTitle=el("title",{},g);
   c.g=g;setPos(c);
-  const act=()=>{if(document.getElementById("markMode").checked)toggleDone(c.id);else select(c.id)};
+  const act=()=>{const m=markMode();if(m==="done")toggleDone(c.id);else if(m==="prog")toggleProg(c.id);else select(c.id)};
   g.addEventListener("click",ev=>{ev.stopPropagation();if(performance.now()<suppressUntil)return;act()});
   g.addEventListener("keydown",ev=>{
     if(ev.key==="Enter"||ev.key===" "){ev.preventDefault();act();return}
@@ -564,7 +678,12 @@ C.forEach(c=>{
     finishMove(c);
   });
   g.addEventListener("pointerdown",ev=>startDrag(ev,c));
+  g.addEventListener("pointerenter",()=>setHover(c.id));
+  g.addEventListener("pointerleave",()=>{if(!drag||drag.c!==c)setHover(null)});
+  g.addEventListener("focus",()=>setHover(c.id));
+  g.addEventListener("blur",()=>setHover(null));
 });
+function setHover(id){edges.forEach(x=>x.e.classList.toggle("hov",!!id&&(x.from===id||x.to===id)))}
 function updateLabels(){C.forEach(c=>{const l=cur(c);c.tCode.textContent=l.code;c.tName.textContent=trunc(l.name,24);c.tTitle.textContent=`${l.code}: ${l.name}`})}
 const visible=c=>active(c)&&!(c.el&&!document.getElementById("showElect").checked);
 function updateNodeVisibility(){C.forEach(c=>{c.g.style.display=visible(c)?"":"none"})}
@@ -643,7 +762,7 @@ function cancelDrag(ev){
 function finishMove(c){c.x=clampX(c.x);c.y=Math.max(MINY,c.y);finishAll()}
 function finishAll(){resize();packSummer();kick();saveLayout();drawHeaders();reorderNodes();refresh()}
 function sendTo(c,k){
-  if(snapping())placeInColumn(c,k,Infinity);
+  if(snapping()||k>=11)placeInColumn(c,k,Infinity);
   else{const ys=C.filter(n=>active(n)&&n.k===k&&n!==c).map(n=>n.y);setCol(c,k);c.x=slotX(k);c.y=ys.length?Math.max(...ys)+ROWH:TOP}
   finishMove(c);
 }
@@ -695,17 +814,27 @@ const coPartners=id=>{const s=new Set(coA(byId[id]).map(p=>p.id));ACT().forEach(
 const KEY="ut-me-completed-v1";
 let done=new Set();
 try{const raw=localStorage.getItem(KEY);if(raw)JSON.parse(raw).forEach(id=>{if(byId[id])done.add(id)})}catch(e){}
-function save(){try{localStorage.setItem(KEY,JSON.stringify([...done]))}catch(e){}}
+// Courses you're taking this semester. "What I can take next" counts them as finished.
+const PROG_KEY="ut-me-inprogress-v1";
+let prog=new Set();
+try{const raw=localStorage.getItem(PROG_KEY);if(raw)JSON.parse(raw).forEach(id=>{if(byId[id]&&!done.has(id))prog.add(id)})}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify([...done]));localStorage.setItem(PROG_KEY,JSON.stringify([...prog]))}catch(e){}}
+const markMode=()=>(document.querySelector('input[name="mark"]:checked')||{}).value||"off";
 const isDone=id=>done.has(id)||isExam(byId[id]);
-const preMet=id=>preA(byId[id]).every(p=>isDone(p.id));
-const isAvail=id=>!isDone(id)&&preMet(id)&&coA(byId[id]).every(p=>isDone(p.id)||preMet(p.id));
-function toggleDone(id){if(isExam(byId[id]))return;done.has(id)?done.delete(id):done.add(id);save();refresh()}
+const isProg=id=>prog.has(id)&&!isExam(byId[id]);
+const doneOrProg=id=>isDone(id)||isProg(id);
+const preMet=id=>preA(byId[id]).every(p=>doneOrProg(p.id));
+const isAvail=id=>!doneOrProg(id)&&preMet(id)&&coA(byId[id]).every(p=>doneOrProg(p.id)||preMet(p.id));
+const statusOf=id=>isExam(byId[id])?"exam":done.has(id)?"done":isProg(id)?"prog":"none";
+function setStatus(id,v){if(isExam(byId[id]))return;done.delete(id);prog.delete(id);if(v==="done")done.add(id);if(v==="prog")prog.add(id);save();refresh()}
+function toggleDone(id){setStatus(id,done.has(id)?"none":"done")}
+function toggleProg(id){setStatus(id,prog.has(id)?"none":"prog")}
 function refresh(){
   const A=ACT(),showNext=document.getElementById("showNext").checked;
-  A.forEach(c=>{const d=isDone(c.id),ex=isExam(c);
-    c.g.classList.toggle("done",d);c.g.classList.toggle("exam",ex);
+  A.forEach(c=>{const d=isDone(c.id),ex=isExam(c),pg=isProg(c.id);
+    c.g.classList.toggle("done",d);c.g.classList.toggle("exam",ex);c.g.classList.toggle("prog",pg);
     c.g.classList.toggle("avail",showNext&&isAvail(c.id));
-    c.g.setAttribute("aria-label",`${cur(c).code}, ${cur(c).name}, ${ex?"credit by exam":placeName(c.k)+(d?", completed":"")}`)});
+    c.g.setAttribute("aria-label",`${cur(c).code}, ${cur(c).name}, ${ex?"credit by exam":placeName(c.k)+(d?", completed":pg?", in progress":"")}`)});
   let nBad=0;
   edges.forEach(x=>{const a=byId[x.from],b=byId[x.to];const bad=x.type==="pre"&&active(a)&&active(b)&&!isExam(b)&&a.s>=b.s;x.e.classList.toggle("conflict",bad);if(bad)nBad++});
   const total=A.reduce((a,c)=>a+c.h,0);
@@ -714,33 +843,43 @@ function refresh(){
   const pct=total?Math.floor(hrs/total*100):0;
   document.getElementById("subtitle").textContent=`UT Austin, 2026–2028 catalog, eight-semester plan, ${total} hours${cfg.track==="premed"?" with the pre-med track":""}`;
   document.getElementById("pct").textContent=pct+"%";
+  const progC=A.filter(c=>isProg(c.id)),progH=progC.reduce((a,c)=>a+c.h,0);
   document.getElementById("barFill").style.width=(total?hrs/total*100:0)+"%";
+  document.getElementById("barProg").style.width=(total?progH/total*100:0)+"%";
   document.getElementById("bar").setAttribute("aria-valuenow",pct);
   const nAvail=A.filter(c=>visible(c)&&isAvail(c.id)).length;
   const over=[1,2,3,4,5,6,7,8].filter(k=>A.filter(c=>c.k===k).reduce((a,c)=>a+c.h,0)>MAXH).length;
   const lateP=A.filter(c=>c.track==="premed"&&c.s>5);
   const sumH=A.filter(isSummer).reduce((a,c)=>a+c.h,0);
-  document.getElementById("pstats").innerHTML=`<b>${hrs}</b> of ${total} credit hours and <b>${doneC.length}</b> of ${A.length} courses completed${nEx?`, including ${nEx} by exam`:""}. ${nAvail} course${nAvail===1?" is":"s are"} open to take next.${sumH?` ${sumH} hours are planned for summer.`:""}`+
-    (nBad?` <span class="warn">${nBad} prerequisite${nBad===1?" is":"s are"} placed in the same or a later semester than the course that needs ${nBad===1?"it":"them"}.</span>`:"")+
-    (over?` <span class="warn">${over} semester${over===1?" is":"s are"} over ${MAXH} hours.</span>`:"")+
-    (lateP.length?` <span class="warn">${lateP.map(c=>cur(c).code).join(", ")} ${lateP.length===1?"falls":"fall"} after Year 3.</span>`:"");
+  document.getElementById("pstats").innerHTML=`<b>${hrs}</b> of ${total} hours done${nEx?` (${nEx} by exam)`:""}${progC.length?`, <b>${progH}</b> in progress`:""}. ${nAvail} course${nAvail===1?"":"s"} open next.${sumH?` ${sumH} summer hours.`:""}`;
+  // Problems with the current arrangement, collected in one menu
+  const issues=[];
+  edges.forEach(x=>{if(x.e.classList.contains("conflict")){const a=byId[x.from],b=byId[x.to];issues.push({id:b.id,t:`${cur(b).code} is scheduled no later than its prerequisite ${cur(a).code}`})}});
+  [1,2,3,4,5,6,7,8].forEach(k=>{const h=A.filter(c=>c.k===k).reduce((a,c)=>a+c.h,0);if(h>MAXH)issues.push({t:`${termTitle(k)} has ${h} hours (limit ${MAXH})`})});
+  lateP.forEach(c=>issues.push({id:c.id,t:`${cur(c).code} falls after Year 3`}));
+  const iss=document.getElementById("issues");
+  iss.hidden=!issues.length;if(!issues.length)iss.open=false;
+  document.getElementById("issuesSum").textContent=`${issues.length} issue${issues.length===1?"":"s"}`;
+  document.getElementById("issuesList").innerHTML=issues.map(i=>`<button type="button"${i.id?` data-go="${i.id}"`:" disabled"}>${i.t}</button>`).join("");
   if(current)render(current);
   renderPremed();
+  renderList();
 }
 
 // ===== DETAILS PANEL AND SELECTION =====
 let current=null;
 const panel=document.getElementById("panel");
 const EMPTY=`<p class="empty">No course selected. Tap any box above, or use Tab and Enter to move through courses. With “Drag to rearrange” on, arrow keys move the focused box. Drag a course into Credit by exam, or select it and choose “I tested out of this”.</p>`;
-function chips(list){if(!list.length)return `<p class="none">None</p>`;return `<ul>${list.map(x=>`<li><button type="button" class="chip" data-id="${x.id}">${isDone(x.id)?"✓ ":""}${x.label}</button></li>`).join("")}</ul>`}
+function chips(list){if(!list.length)return `<p class="none">None</p>`;return `<ul>${list.map(x=>`<li><button type="button" class="chip" data-id="${x.id}">${isDone(x.id)?"✓ ":isProg(x.id)?"◐ ":""}${x.label}</button></li>`).join("")}</ul>`}
 function statusLine(id){
   if(isExam(byId[id]))return "You earned credit for this by exam.";
   if(done.has(id))return "You’ve completed this course.";
-  if(isAvail(id))return "You can take this now.";
+  if(isProg(id))return "You’re taking this now.";
   const c=byId[id];
-  const miss=preA(c).filter(p=>!isDone(p.id)).map(lab);
-  const coMiss=coA(c).filter(p=>!isDone(p.id)&&!preMet(p.id)).map(lab);
-  let s=miss.length?`Still needs ${miss.join(", ")}.`:"";
+  if(isAvail(id))return [...preA(c),...coA(c)].some(p=>isProg(p.id))?"You can take this next, once your current courses finish.":"You can take this now.";
+  const miss=preA(c).filter(p=>!doneOrProg(p.id)).map(lab);
+  const coMiss=coA(c).filter(p=>!doneOrProg(p.id)&&!preMet(p.id)).map(lab);
+  let s=miss.length>3?`Still needs ${miss.length} of its prerequisites.`:miss.length?`Still needs ${miss.join(", ")}.`:"";
   if(coMiss.length)s+=` Co-requisite not yet open: ${coMiss.join(", ")}.`;
   return s.trim();
 }
@@ -766,44 +905,47 @@ function render(id){
   const d=depth(id);
   const where=ex?"earned by exam":`placed in ${placeName(c.k)}${c.k!==c.k0?` (default plan: ${placeName(c.k0)})`:""}`;
   const chainOpen=[...A].some(a=>!isDone(a));
+  const st=statusOf(id);
   panel.innerHTML=`
+    <button type="button" class="panel-close" id="panelClose" aria-label="Close details">×</button>
     <div>
-      <h2>${L.code}</h2>
-      <p class="full">${L.name}</p>
-      <p class="meta">${c.h} credit hour${c.h>1?"s":""}, ${where}.</p>
-      <p class="meta">${d?`Sits at the end of a ${d}-course prerequisite chain.`:"No course prerequisites."} ${D.size?`${D.size} later course${D.size>1?"s":""} depend on it.`:""}</p>
-      ${c.note?`<p class="meta">${c.note}</p>`:""}
-      ${c.track==="premed"?`<p class="meta">Part of the pre-med track. <a href="#premed">See pre-med requirements</a>.</p>`:""}
-      ${late.length?`<p class="meta warn">Your arrangement puts it no later than ${late.join(", ")}, which must come first.</p>`:""}
-      ${tooEarly.length?`<p class="meta warn">It needs to come before ${tooEarly.join(", ")}, which your arrangement places in the same or an earlier semester.</p>`:""}
-      <div class="actions">
-        ${ex
-          ?`<button type="button" class="act primary" id="examBtn">Remove exam credit</button>`
-          :`<button type="button" class="act primary" id="toggleDone">${done.has(id)?"Mark as not completed":"Mark as completed"}</button>
-            <button type="button" class="act" id="examBtn">I tested out of this</button>`}
-        ${chainOpen?`<button type="button" class="act" id="chainDone">${ex?"Mark its full chain completed":"Mark it and its full chain completed"}</button>`:""}
+      <div class="ph"><h2>${L.code}</h2><span>${L.name}</span></div>
+      <p class="meta">${c.h} hour${c.h>1?"s":""}, ${where}. ${d?`End of a ${d}-course chain`:"No prerequisites"}${D.size?`; ${D.size} later course${D.size>1?"s":""} depend on it`:""}.${c.note?` ${c.note}`:""}</p>
+      ${late.length?`<p class="meta warn">Placed no later than ${late.join(", ")}, which must come first.</p>`:""}
+      ${tooEarly.length?`<p class="meta warn">Needs to come before ${tooEarly.join(", ")}.</p>`:""}
+      <p class="stat">${statusLine(id)}</p>
+      <div class="row-actions">
+        ${ex?`<button type="button" class="act" data-pact="unexam">Remove exam credit</button>`
+          :`<div class="seg-btns" role="group" aria-label="Status of ${L.code}">${[["none","Not started"],["prog","In progress"],["done","Completed"]].map(([v,t])=>`<button type="button" data-pact="${v}" aria-pressed="${st===v}">${t}</button>`).join("")}</div>
+            <button type="button" class="linkbtn" data-pact="exam">I tested out of this</button>`}
+        ${chainOpen?`<button type="button" class="linkbtn" data-pact="chain">Mark everything before it completed</button>`:""}
+        ${c.track==="premed"?`<a class="linkbtn" href="#premed">Pre-med requirements</a>`:""}
       </div>
-      <p class="meta">${statusLine(id)}</p>
     </div>
     <div>
-      <h3><i class="dot" style="background:var(--anc)"></i>Prerequisites (credit for)</h3>${chips(pre)}
-      <h3><i class="dot" style="background:var(--co)"></i>Co-requisites (credit or registration)</h3>${chips(coList)}
+      <h3><i class="dot" style="background:var(--anc)"></i>Needs first</h3>${chips(pre)}
+      ${coList.length?`<h3><i class="dot" style="background:var(--co)"></i>Take with (or before)</h3>${chips(coList)}`:""}
     </div>
     <div>
-      <h3><i class="dot" style="background:var(--desc)"></i>Directly unlocks</h3>${chips(unlocks)}
-      <h3><i class="dot" style="background:var(--anc)"></i>Full chain before this course</h3>${chips(allA)}
+      <h3><i class="dot" style="background:var(--desc)"></i>Unlocks</h3>${chips(unlocks)}
     </div>`;
+  panel.hidden=false;
+  document.getElementById("panelClose").addEventListener("click",()=>{clear();c.g.focus({preventScroll:true})});
   panel.querySelectorAll(".chip").forEach(b=>b.addEventListener("click",()=>{select(b.dataset.id);byId[b.dataset.id].g.focus({preventScroll:true})}));
-  const tb=document.getElementById("toggleDone");if(tb)tb.addEventListener("click",()=>toggleDone(id));
-  document.getElementById("examBtn").addEventListener("click",()=>sendTo(c,ex?c.k0:0));
-  const cb=document.getElementById("chainDone");
-  if(cb)cb.addEventListener("click",()=>{A.forEach(a=>{if(!isDone(a))done.add(a)});if(!ex)done.add(id);save();refresh()});
+  panel.querySelectorAll("[data-pact]").forEach(b=>b.addEventListener("click",()=>{
+    const v=b.dataset.pact;
+    if(v==="exam")sendTo(c,0);
+    else if(v==="unexam")sendTo(c,c.k0);
+    else if(v==="chain"){A.forEach(a=>{if(!isDone(a)){done.add(a);prog.delete(a)}});save();refresh()}
+    else setStatus(id,v);
+    const again=panel.querySelector(`[data-pact="${v}"]`);if(again)again.focus({preventScroll:true});
+  }));
 }
 function clear(){
   current=null;svg.classList.remove("focusing");
   C.forEach(n=>n.g.classList.remove("sel","anc","desc","cop"));
   edges.forEach(({e,type})=>{e.classList.remove("on-anc","on-desc","on-co");if(type==="pre")e.setAttribute("marker-end","url(#arrow)")});
-  panel.innerHTML=EMPTY;
+  panel.innerHTML="";panel.hidden=true;
 }
 
 // ===== PRE-MED PAGE =====
@@ -845,7 +987,8 @@ function courseStatus(id){
   if(!active(c))return{t:"Not in plan",cls:""};
   if(isExam(c))return{t:"✓ By exam",cls:"ok"};
   if(done.has(id))return{t:"✓ Completed",cls:"ok"};
-  return{t:placeName(c.k),cls:""};
+  if(isProg(id))return{t:"◐ In progress",cls:"ok"};
+  return{t:placeName(c.k).replace(/^s/,"S"),cls:""};
 }
 function courseBtns(ids,fixed){
   return `<div class="courses${fixed?" fixed":""}">${ids.map(id=>{const c=byId[id],s=courseStatus(id);
@@ -887,12 +1030,96 @@ pmView.addEventListener("click",e=>{
 function goPlan(id){
   if(location.hash!=="#plan")history.pushState(null,"","#plan");
   showView("plan");
-  render(id);
-  const c=byId[id],board=document.getElementById("board");
-  board.scrollIntoView({block:"start"});
-  board.scrollLeft=Math.max(0,c.x*(svg.clientWidth/W)-board.clientWidth/2);
-  c.g.focus({preventScroll:true});
+  goCourse(id);
 }
+
+// ===== LIST VIEW =====
+// Terms in time order: exam credit, then each year's fall, spring, and summer
+const TERM_ORDER=[0,1,2,11,3,4,12,5,6,13,7,8];
+const termTitle=k=>k===0?"Credit by exam":k>=11?`Summer after Year ${k-10}`:`Year ${Math.floor((k-1)/2)+1} ${SEMS[k-1]}`;
+let listOpen=null;
+const listHost=document.getElementById("listTerms");
+function rowPills(c){
+  const out=[];
+  const late=!isExam(c)&&(preA(c).some(p=>byId[p.id].s>=c.s)||unlocksA(c).some(u=>!isExam(byId[u])&&byId[u].s<=c.s));
+  if(late)out.push(`<span class="pill bad">Out of order</span>`);
+  const st=statusOf(c.id);
+  if(st==="exam")out.push(`<span class="pill done">✓ By exam</span>`);
+  else if(st==="done")out.push(`<span class="pill done">✓ Done</span>`);
+  else if(st==="prog")out.push(`<span class="pill prog">◐ In progress</span>`);
+  else if(document.getElementById("showNext").checked&&isAvail(c.id))out.push(`<span class="pill next">Can take next</span>`);
+  return out.join("");
+}
+function rowDetail(c){
+  const id=c.id,ex=isExam(c),st=statusOf(id);
+  const chipL=list=>list.length?list.map(x=>`<button type="button" class="chip" data-go="${x.id}" data-fk="go:${id}:${x.id}">${isDone(x.id)?"✓ ":isProg(x.id)?"◐ ":""}${x.label}</button>`).join(""):`<span class="none">None</span>`;
+  const pre=preA(c).map(p=>({id:p.id,label:lab(p)}));
+  const co=[...coPartners(id)].map(p=>({id:p,label:cur(byId[p]).code}));
+  const un=unlocksA(c).map(u=>({id:u,label:cur(byId[u]).code}));
+  const late=ex?[]:preA(c).filter(p=>byId[p.id].s>=c.s).map(lab);
+  const tooEarly=unlocksA(c).filter(u=>!isExam(byId[u])&&byId[u].s<=c.s).map(u=>cur(byId[u]).code);
+  const where=ex?"earned by exam":`placed in ${placeName(c.k)}${c.k!==c.k0?` (default plan: ${placeName(c.k0)})`:""}`;
+  return `<div class="row-detail">
+    <p>${cur(c).name}. ${c.h} credit hour${c.h>1?"s":""}, ${where}.</p>
+    ${c.note?`<p>${c.note}</p>`:""}
+    ${late.length?`<p class="warn">Placed no later than ${late.join(", ")}, which must come first.</p>`:""}
+    ${tooEarly.length?`<p class="warn">Needs to come before ${tooEarly.join(", ")}.</p>`:""}
+    <p class="stat">${statusLine(id)}</p>
+    <div class="dl"><span>Prerequisites</span><div>${chipL(pre)}</div></div>
+    ${co.length?`<div class="dl"><span>Co-requisites</span><div>${chipL(co)}</div></div>`:""}
+    <div class="dl"><span>Unlocks</span><div>${chipL(un)}</div></div>
+    <div class="row-actions">
+      ${ex?`<button type="button" class="act primary" data-act="unexam" data-id="${id}" data-fk="act:${id}:unexam">Remove exam credit</button>`
+        :`<div class="seg-btns" role="group" aria-label="Status of ${cur(c).code}">${[["none","Not started"],["prog","In progress"],["done","Completed"]].map(([v,t])=>`<button type="button" data-act="${v}" data-id="${id}" data-fk="act:${id}:${v}" aria-pressed="${st===v}">${t}</button>`).join("")}</div>
+          <button type="button" class="act" data-act="exam" data-id="${id}" data-fk="act:${id}:exam">I tested out of this</button>`}
+      <label class="move">Move to <select data-move="${id}" data-fk="move:${id}">${TERM_ORDER.map(k=>`<option value="${k}"${k===c.k?" selected":""}>${termTitle(k)}</option>`).join("")}</select></label>
+    </div>
+  </div>`;
+}
+function renderList(){
+  if(effView()!=="list")return;
+  const f=document.activeElement,fk=f&&f.dataset?f.dataset.fk:null;
+  const A=ACT();
+  listHost.innerHTML=TERM_ORDER.map(k=>{
+    const cs=A.filter(c=>c.k===k&&visible(c)).sort(byY);
+    if(!cs.length&&k>=11)return "";
+    const hrs=A.filter(c=>c.k===k).reduce((a,c)=>a+c.h,0),over=k>=1&&k<=8&&hrs>MAXH;
+    const empty=k===0?"Open a course and choose “I tested out of this”.":"No courses this term.";
+    return `<section class="term"><h3>${termTitle(k)}<span class="${over?"over":""}">${hrs} hrs${over?` (over ${MAXH})`:""}</span></h3>${
+      cs.length?`<ul>${cs.map(c=>{const open=listOpen===c.id,L=cur(c);
+        return `<li class="row${isDone(c.id)?" is-done":""}" id="row-${c.id}"><button type="button" class="row-main" data-row="${c.id}" data-fk="row:${c.id}" aria-expanded="${open}"><span class="stripe${c.cat==="cge"?" cge":""}" style="${c.cat==="cge"?"":`background:${FILL[c.cat]}`}"></span><b>${L.code}</b><span class="nm">${L.name}</span><span class="pills">${rowPills(c)}</span></button>${open?rowDetail(c):""}</li>`}).join("")}</ul>`
+      :`<p class="term-empty">${empty}</p>`}</section>`;
+  }).join("");
+  if(fk){const t=listHost.querySelector(`[data-fk="${CSS.escape(fk)}"]`);if(t)t.focus({preventScroll:true})}
+}
+function openRow(id){
+  listOpen=id;renderList();
+  const r=document.getElementById("row-"+id);
+  if(r){r.scrollIntoView({block:"nearest"});r.querySelector(".row-main").focus({preventScroll:true})}
+}
+listHost.addEventListener("click",e=>{
+  const go=e.target.closest("[data-go]");if(go){openRow(go.dataset.go);return}
+  const a=e.target.closest("[data-act]");
+  if(a){const c=byId[a.dataset.id],v=a.dataset.act;
+    if(v==="exam")sendTo(c,0);else if(v==="unexam")sendTo(c,c.k0);else setStatus(c.id,v);return}
+  const r=e.target.closest("[data-row]");
+  if(r){const id=r.dataset.row,m=markMode();
+    if(m==="done")toggleDone(id);else if(m==="prog")toggleProg(id);
+    else{listOpen=listOpen===id?null:id;renderList()}}
+});
+listHost.addEventListener("change",e=>{const sel=e.target.closest("[data-move]");if(sel)sendTo(byId[sel.dataset.move],Number(sel.value))});
+
+// Board on wide screens, list on phones, unless you pick one
+const phoneMQ=matchMedia("(max-width: 720px)");
+const effView=()=>cfg.view==="board"||cfg.view==="list"?cfg.view:(phoneMQ.matches?"list":"board");
+function applyView(){
+  const v=effView();
+  document.body.dataset.view=v;
+  document.querySelectorAll('input[name="view"]').forEach(i=>{i.checked=i.value===v});
+  if(v==="list"){clear();renderList()}else{kick();updateEdges()}
+}
+document.querySelectorAll('input[name="view"]').forEach(i=>i.addEventListener("change",()=>{if(i.checked){cfg.view=i.value;savePrefs();applyView()}}));
+phoneMQ.addEventListener("change",applyView);
 
 // ===== PAGES =====
 function showView(v){
@@ -907,11 +1134,31 @@ window.addEventListener("hashchange",()=>showView(viewFromHash()));
 
 // ===== CONTROLS =====
 svg.addEventListener("click",()=>{if(performance.now()<suppressUntil)return;clear()});
-document.getElementById("clear").addEventListener("click",clear);
+// Settings: show every line, or just the ones for the course you're looking at
+const allLines=document.getElementById("allLines");
+allLines.checked=cfg.allLines;svg.classList.toggle("all-lines",cfg.allLines);
+allLines.addEventListener("change",()=>{cfg.allLines=allLines.checked;savePrefs();svg.classList.toggle("all-lines",cfg.allLines)});
+// Menus close on an outside click or Escape; Escape also closes course details
+document.addEventListener("click",e=>{document.querySelectorAll("details.menu[open]").forEach(d=>{if(!d.contains(e.target))d.open=false})});
+document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;
+  const open=document.querySelector("details.menu[open]");
+  if(open){open.open=false;open.querySelector("summary").focus();return}
+  if(current){const c=byId[current];clear();c.g.focus({preventScroll:true})}});
+// Issues: jump to the course involved
+document.getElementById("issuesList").addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(!b)return;
+  document.getElementById("issues").open=false;goCourse(b.dataset.go)});
+function goCourse(id){
+  if(effView()==="list"){openRow(id);return}
+  render(id);
+  const c=byId[id],board=document.getElementById("board"),r=c.g.getBoundingClientRect();
+  if(r.top<0||r.bottom>innerHeight)c.g.scrollIntoView({block:"center"});
+  board.scrollLeft=Math.max(0,c.x*(svg.clientWidth/W)-board.clientWidth/2);
+  render(id);c.g.focus({preventScroll:true});
+}
 document.getElementById("showCo").addEventListener("change",e=>edges.forEach(x=>{if(x.type==="co")x.e.classList.toggle("hide",!e.target.checked)}));
 document.getElementById("showElect").addEventListener("change",()=>{updateNodeVisibility();refresh()});
 document.getElementById("showNext").addEventListener("change",refresh);
-document.getElementById("markMode").addEventListener("change",e=>{svg.classList.toggle("marking",e.target.checked);if(e.target.checked)clear()});
+document.querySelectorAll('input[name="mark"]').forEach(i=>i.addEventListener("change",()=>{const on=markMode()!=="off";svg.classList.toggle("marking",on);if(on)clear()}));
 document.getElementById("arrange").addEventListener("change",e=>svg.classList.toggle("arranging",e.target.checked));
 document.getElementById("snap").addEventListener("change",e=>{cfg.snap=e.target.checked;savePrefs();if(e.target.checked){packAll();finishAll()}});
 function twoTap(btn,label,armed,canRun,run){
@@ -922,7 +1169,19 @@ function twoTap(btn,label,armed,canRun,run){
     btn.textContent=armed;t=setTimeout(()=>{t=null;btn.textContent=label},3000);
   });
 }
-twoTap(document.getElementById("resetDone"),"Clear completed","Tap again to clear all",()=>done.size>0,()=>{done.clear();save();refresh()});
+// Clear progress: completed, in progress, and credit by exam (on both tracks)
+const inExamCol=p=>p&&!p.sum&&colOf(p.x)===0;
+twoTap(document.getElementById("resetDone"),"Clear progress","Tap again to clear all",
+  ()=>done.size>0||prog.size>0||ACT().some(isExam)||C.some(c=>Object.values(c.pos).some(inExamCol)),
+  ()=>{
+    done.clear();prog.clear();save();
+    // Saved exam credit on the other track, or for courses not shown right now, is dropped so they return to their defaults
+    C.forEach(c=>["cge","premed"].forEach(t=>{if(t===cfg.track&&active(c))return;if(inExamCol(c.pos[t]))delete c.pos[t]}));
+    // Exam credit on this track goes back to each course's default semester
+    ACT().filter(isExam).forEach(c=>{const y=bottomOf(c.k0,c);setCol(c,c.k0);c.x=c.x0;c.y=y});
+    if(snapping())packAll();
+    finishAll();
+  });
 twoTap(document.getElementById("resetLayout"),"Reset arrangement","Tap again to reset",()=>true,()=>{
   computeDefaults();
   C.forEach(c=>{if(!active(c))delete c.pos[cfg.track]});
@@ -933,9 +1192,11 @@ twoTap(document.getElementById("resetLayout"),"Reset arrangement","Tap again to 
 
 // ===== INITIAL DRAW =====
 svg.classList.toggle("arranging",arranging());
-panel.innerHTML=EMPTY;
+panel.hidden=true;
 showView(viewFromHash());
+document.body.dataset.view=effView();
 applyConfig({init:true});
+applyView();
 updateEdges();
 </script>
 </body>
