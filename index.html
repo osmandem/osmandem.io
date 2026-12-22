@@ -289,7 +289,7 @@ body[data-view="board"] #list{display:none}
       <div class="bar" id="bar" role="progressbar" aria-label="Degree completion by credit hours" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="barFill"></i><i id="barProg"></i></div>
       <div class="pstats" id="pstats" aria-live="polite"></div>
       <details class="menu issues" id="issues" hidden><summary id="issuesSum">Issues</summary><div class="pop" id="issuesList"></div></details>
-      <button type="button" class="btn" id="resetDone">Reset All Progress</button>
+      <button type="button" class="btn" id="resetDone" title="Clear progress and restore original course positions on both tracks">Reset All Progress</button>
     </section>
     <div class="toolbar">
       <span class="ctl-group">View
@@ -332,7 +332,7 @@ body[data-view="board"] #list{display:none}
           <span><svg width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="7" fill="var(--paper)" stroke="var(--ink)" stroke-width="1.5"/><path d="M0,-5 A5,5 0 0,1 0,5 Z" fill="var(--ink)"/></svg>In progress</span>
           <span><svg width="14" height="14" viewBox="-8 -8 16 16" aria-hidden="true"><circle r="5" fill="var(--orange)" stroke="var(--paper)" stroke-width="2"/></svg>Can take next</span>
         </div></details>
-      <button type="button" class="btn" id="resetLayout">Reset arrangement</button>
+      <button type="button" class="btn" id="resetLayout" title="Restore this track’s original course positions, including courses in Credit by exam. Keep completed and in-progress marks.">Reset arrangement</button>
       <span class="hint board-only">Hover or tap a course to trace it; drag to move it.</span>
     </div>
     <div class="board board-only" id="board"><svg id="web" role="img" aria-label="Network of courses arranged by semester with prerequisite and co-requisite links"></svg></div>
@@ -468,6 +468,8 @@ const byY=(a,b)=>a.y-b.y||a.x-b.x;
 
 // Default arrangements. Career Gateway track: the catalog flowchart.
 // Pre-med track: every pre-med course done by the end of Year 3, at most 19 hours a semester.
+// Keep the catalog semesters separate from c.s, which changes whenever a course moves.
+const catalogSem=Object.freeze(Object.fromEntries(C.map(c=>[c.id,c.s])));
 const MAXH=19;
 const PLAN_PM=[
  ["M408C","CH301","CH104M","ME302","RHE306","UGS"],                                        // Y1 Fall   16–17
@@ -483,7 +485,7 @@ const pmSem={};PLAN_PM.forEach((ids,s)=>ids.forEach((id,i)=>{pmSem[id]={s,i}}));
 let BASE_H=0;
 function computeDefaults(){
   const pm=cfg.track==="premed";
-  C.forEach(c=>{c.k0=(pm&&pmSem[c.id]?pmSem[c.id].s:c.s)+1;c.x0=slotX(c.k0)});
+  C.forEach(c=>{c.k0=(pm&&pmSem[c.id]?pmSem[c.id].s:catalogSem[c.id])+1;c.x0=slotX(c.k0)});
   const order=pm?[...C].sort((a,b)=>(pmSem[a.id]?pmSem[a.id].i:99)-(pmSem[b.id]?pmSem[b.id].i:99)):C;
   const rows=Array(NCOL).fill(0);
   order.forEach(c=>{if(active(c))c.y0=TOP+rows[c.k0]++*ROWH});
@@ -1169,23 +1171,22 @@ function twoTap(btn,label,armed,canRun,run){
     btn.textContent=armed;t=setTimeout(()=>{t=null;btn.textContent=label},3000);
   });
 }
-// Clear progress: completed, in progress, and credit by exam (on both tracks)
-const inExamCol=p=>p&&!p.sum&&colOf(p.x)===0;
+// With no saved positions, loadTrack rebuilds the same rows as a fresh plan.
+// Include hidden course options so an old placement cannot reappear later.
+function resetPositions(allTracks){
+  if(drag)cancelDrag({pointerId:drag.pid});
+  C.forEach(c=>{
+    if(allTracks)c.pos={};
+    else delete c.pos[cfg.track];
+  });
+  applyConfig();
+}
 document.getElementById("resetDone").addEventListener("click",()=>{
   done.clear();prog.clear();save();
-  // Saved exam credit on the other track, or for courses not shown right now, is dropped so they return to their defaults
-  C.forEach(c=>["cge","premed"].forEach(t=>{if(t===cfg.track&&active(c))return;if(inExamCol(c.pos[t]))delete c.pos[t]}));
-  // Exam credit on this track goes back to each course's default semester
-  ACT().filter(isExam).forEach(c=>{const y=bottomOf(c.k0,c);setCol(c,c.k0);c.x=c.x0;c.y=y});
-  if(snapping())packAll();
-  finishAll();
+  resetPositions(true);
 });
 twoTap(document.getElementById("resetLayout"),"Reset arrangement","Tap again to reset",()=>true,()=>{
-  computeDefaults();
-  C.forEach(c=>{if(!active(c))delete c.pos[cfg.track]});
-  ACT().forEach(c=>{if(isExam(c))return;setCol(c,c.k0);c.x=c.x0;c.y=c.y0});
-  if(snapping())packAll();
-  finishAll();
+  resetPositions(false);
 });
 
 // ===== INITIAL DRAW =====
